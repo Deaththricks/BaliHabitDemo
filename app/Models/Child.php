@@ -78,6 +78,42 @@ class Child extends Model
     }
 
     /**
+     * Gives each child every badge whose minimum_stars their total stars (starTotals)
+     * have reached (D-04, D-46), dated now. Returns how many badges were given.
+     * - Called after a Misi save (the only time stars change) and when an admin saves a
+     *   badge (then for all active children).
+     * - Badges are never taken away, even if a minimum goes up later.
+     * - Safe to call twice: child_badges allows one row per child and badge, and rows
+     *   that already exist are skipped.
+     *
+     * @param  iterable<int>  $childIds
+     */
+    public static function awardBadges(iterable $childIds): int
+    {
+        $stars = self::starTotals($childIds);
+        if ($stars === []) {
+            return 0; // nobody has stars yet
+        }
+
+        $badges = DB::table('badges')->orderBy('minimum_stars')->get(['badge_id', 'minimum_stars']);
+        $now = now();
+        $rows = [];
+        foreach ($stars as $childId => $total) {
+            foreach ($badges as $badge) {
+                if ($badge->minimum_stars > $total) {
+                    break; // sorted: the rest need even more stars
+                }
+                $rows[] = ['child_id' => $childId, 'badge_id' => $badge->badge_id, 'earned_at' => $now, 'created_at' => $now, 'updated_at' => $now];
+            }
+        }
+
+        return array_sum(array_map(
+            fn (array $chunk) => DB::table('child_badges')->insertOrIgnore($chunk),
+            array_chunk($rows, 500)
+        ));
+    }
+
+    /**
      * Per child and story: the most missions marked "Sudah" in one finished try,
      * [child_id => [story_id => count]]. Stories with no "Sudah" are left out.
      * With $before, only tries finished before that moment count.

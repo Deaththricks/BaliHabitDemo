@@ -68,7 +68,7 @@ class ParentDashboardController extends Controller
             ->whereIn('child_badges.child_id', $childIds)
             ->orderByDesc('child_badges.earned_at')
             ->limit(self::ACTIVITY_LIMIT)
-            ->get(['children.name as child', 'badges.name as subject', 'child_badges.earned_at as time'])
+            ->get(['children.name as child', 'badges.name as subject', 'badges.icon', 'child_badges.earned_at as time'])
             ->map(fn ($row) => (array) $row + ['type' => 'badge']);
 
         return $completed('story_progress', 'story')
@@ -81,6 +81,7 @@ class ParentDashboardController extends Controller
                 'type' => $item['type'],
                 'child' => $item['child'],
                 'subject' => $item['subject'],
+                'icon' => $item['icon'] ?? null,   // badge events: the badge's own icon (D-46)
                 'time_label' => ActivityLog::timeLabel(Carbon::parse($item['time'])),
             ])
             ->values();

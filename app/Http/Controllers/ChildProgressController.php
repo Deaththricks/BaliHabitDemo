@@ -51,6 +51,12 @@ class ChildProgressController extends Controller
 
     private const READ_TICKETS_MAX = 5;
 
+    /**
+     * Session key of badges a Misi save just gave (D-47): {child, badges: [badge ids]}.
+     * Kept (not flashed) until that child's Rekap shows the "Lencana Baru!" popup once.
+     */
+    private const NEW_BADGES_KEY = 'new_badges';
+
     public function progress(Request $request): View|RedirectResponse
     {
         $child = $this->activeChild($request);
@@ -352,10 +358,13 @@ class ChildProgressController extends Controller
             ? $this->reflectionScore($bestReflection) + ['done' => true]
             : ['correct' => 0, 'total' => $this->storyQuestions($storyId)->count(), 'percent' => 0, 'done' => false];
 
-        // Badge card: the kid's total stars (all stories) against the next badge.
+        // Badge card (D-46): the kid's total stars (all stories) against the next badge
+        // they don't have yet. With every badge earned: the last (highest) badge instead.
         $totalStars = Child::starTotals([$childId])[$childId] ?? 0;
-        $badges = DB::table('badges')->orderBy('minimum_stars')->get(['name', 'description', 'minimum_stars']);
-        $nextBadge = $badges->first(fn ($badge) => $badge->minimum_stars > $totalStars);
+        $earnedIds = DB::table('child_badges')->where('child_id', $childId)->pluck('badge_id')->flip();
+        $badges = DB::table('badges')->orderBy('minimum_stars')->get(['badge_id', 'name', 'description', 'minimum_stars', 'icon']);
+        $nextBadge = $badges->first(fn ($badge) => ! $earnedIds->has($badge->badge_id));
+        $lastBadge = $nextBadge ? null : $badges->last();
 
         // Frekuensi Baca: finished reads of this story (story_progress.read_count, D-28).
         $readCount = (int) DB::table('story_progress')
@@ -372,6 +381,7 @@ class ChildProgressController extends Controller
         return view('user.rekap_cerita', [
             'child' => $child,
             'showFullPopup' => $showFullPopup,
+            'newBadges' => $this->takeNewBadges($childId),
             'readCount' => $readCount,
             'storyFinished' => $storyFinished,
             'storyId' => $storyId, // "Coba Lagi" opens this story's Baca page again
@@ -382,6 +392,7 @@ class ChildProgressController extends Controller
             'totalStars' => $totalStars,
             'hasBadges' => $badges->isNotEmpty(),
             'nextBadge' => $nextBadge,
+            'lastBadge' => $lastBadge,
         ]);
     }
 
@@ -463,20 +474,60 @@ class ChildProgressController extends Controller
 
             $bestAfter = Child::bestMissionsDone([$childId])[$childId][$storyId] ?? 0;
 
+            // New stars can reach a badge: give it now, in the same save (D-46), and note
+            // which badges are new, for Rekap's "Lencana Baru!" popup (D-47).
+            $earned = fn () => DB::table('child_badges')->where('child_id', $childId)->pluck('badge_id')->map(fn ($id) => (int) $id);
+            $earnedBefore = $earned();
+            Child::awardBadges([$childId]);
+            $newBadges = $earned()->diff($earnedBefore)->values()->all();
+
             return [
                 'gained' => ($bestAfter - $bestBefore) * Child::STARS_PER_MISSION,
                 'full' => $bestAfter >= $missionIds->count(),
                 'done' => $done,                  // "Sudah" in this try, for the popup text
                 'total' => $missionIds->count(),
+                'new_badges' => $newBadges,
             ];
         }, 3);
         $this->unlockStep($childId, $storyId, self::STEP_REKAP);
+        $this->rememberNewBadges($childId, $result['new_badges']);
+        unset($result['new_badges']);
 
         // No new stars because the story is already full: the "Bintang Sudah Penuh" popup
         // shows on Rekap Cerita instead (D-29). Otherwise the Misi page shows its popup.
         $fullAlready = $result['gained'] === 0 && $result['full'];
 
         return redirect()->route($fullAlready ? 'stories.recap' : 'missions.show')->with('mission_result', $result);
+    }
+
+    /** Adds badges a Misi save just gave to the list Rekap shows once (D-47). */
+    private function rememberNewBadges(int $childId, array $badgeIds): void
+    {
+        if ($badgeIds === []) {
+            return;
+        }
+
+        $saved = session(self::NEW_BADGES_KEY);
+        $earlier = is_array($saved) && ($saved['child'] ?? null) === $childId ? $saved['badges'] : [];
+        session([self::NEW_BADGES_KEY => ['child' => $childId, 'badges' => array_values(array_unique([...$earlier, ...$badgeIds]))]]);
+    }
+
+    /**
+     * The badges this child just got (name, description, icon), for Rekap's "Lencana Baru!"
+     * popup, taken out of the session so they show once. Another child's list stays.
+     */
+    private function takeNewBadges(int $childId): Collection
+    {
+        $saved = session(self::NEW_BADGES_KEY);
+        if (! is_array($saved) || ($saved['child'] ?? null) !== $childId) {
+            return collect();
+        }
+        session()->forget(self::NEW_BADGES_KEY);
+
+        return DB::table('badges')
+            ->whereIn('badge_id', $saved['badges'] ?? [])
+            ->orderBy('minimum_stars')
+            ->get(['name', 'description', 'icon']);
     }
 
     /**

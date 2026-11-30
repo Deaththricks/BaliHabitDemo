@@ -131,6 +131,10 @@
 
           @forelse ($activities as $activity)
           <div class="flex items-start gap-4 p-4 {{ $loop->last ? '' : 'border-b border-gray-50' }} hover:bg-slate-50 transition rounded-2xl">
+            @if ($activity['type'] === 'badge')
+            {{-- The badge's own icon (D-46) --}}
+            <x-badge-icon :icon="$activity['icon']" class="w-10 h-10 rounded-full" svg-class="w-5 h-5" />
+            @else
             <div class="w-10 h-10 rounded-full {{ $activity['type'] === 'badge' ? 'bg-yellow-50' : 'bg-emerald-50' }} flex items-center justify-center flex-shrink-0">
               @if ($activity['type'] === 'story')
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-[#10B981]"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
@@ -140,6 +144,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-[#10B981]"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
               @endif
             </div>
+            @endif
             @php
               $verb = [
                 'story' => 'menyelesaikan cerita',

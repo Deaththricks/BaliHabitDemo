@@ -107,20 +107,20 @@
 
             <!-- Tab Filter Waktu -->
             <div class="flex w-full sm:w-auto bg-white border border-gray-100 p-1 rounded-2xl shadow-sm">
-              <button type="button" id="btn-hari-ini" onclick="changeTab('hari-ini')" class="flex-1 sm:flex-initial text-center px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-[#10B981] text-white shadow-sm transition cursor-pointer">
+              <button type="button" id="btn-hari-ini" onclick="changeTab('hari-ini')" class="flex-1 sm:flex-initial text-center px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold text-slate-500 bg-transparent hover:text-slate-700 transition cursor-pointer">
                 Hari Ini
               </button>
               <button type="button" id="btn-minggu-ini" onclick="changeTab('minggu-ini')" class="flex-1 sm:flex-initial text-center px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold text-slate-500 bg-transparent hover:text-slate-700 transition cursor-pointer">
                 Minggu Ini
               </button>
-              <button type="button" id="btn-keseluruhan" onclick="changeTab('keseluruhan')" class="flex-1 sm:flex-initial text-center px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold text-slate-500 bg-transparent hover:text-slate-700 transition cursor-pointer">
+              <button type="button" id="btn-keseluruhan" onclick="changeTab('keseluruhan')" class="flex-1 sm:flex-initial text-center px-3.5 py-2 sm:py-1.5 rounded-xl text-xs font-bold bg-[#10B981] text-white shadow-sm transition cursor-pointer">
                 Keseluruhan
               </button>
             </div>
           </div>
 
           <!-- 1. KONTEN: HARI INI (3 Card) -->
-          <div id="content-hari-ini" class="grid grid-cols-3 gap-3 md:gap-4">
+          <div id="content-hari-ini" class="hidden grid-cols-3 gap-3 md:gap-4">
             <div class="bg-white border border-gray-100 rounded-[1.5rem] p-4 text-center shadow-sm">
               <div class="w-10 h-10 mx-auto bg-emerald-50 rounded-xl flex items-center justify-center mb-2"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-[#10B981]"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg></div>
               <p class="font-extrabold text-2xl text-[#1F2937]">{{ $summary['hari-ini']['cerita'] }}</p>
@@ -157,8 +157,8 @@
             </div>
           </div>
 
-          <!-- 3. KONTEN: KESELURUHAN (3 Card) -->
-          <div id="content-keseluruhan" class="hidden grid-cols-3 gap-3 md:gap-4">
+          <!-- 3. KONTEN: KESELURUHAN (3 Card), the tab shown when the page opens -->
+          <div id="content-keseluruhan" class="grid grid-cols-3 gap-3 md:gap-4">
             <div class="bg-white border border-gray-100 rounded-[1.5rem] p-4 text-center shadow-sm">
               <div class="w-10 h-10 mx-auto bg-emerald-50 rounded-xl flex items-center justify-center mb-2"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-[#10B981]"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg></div>
               <p class="font-extrabold text-2xl text-[#1F2937]">{{ $summary['keseluruhan']['cerita'] }}</p>
@@ -197,7 +197,7 @@
             @forelse ($badges as $badge)
             @if ($badge->earned)
             <div class="flex-none w-[130px] border border-[#10B981] rounded-3xl p-4 text-center snap-center flex flex-col items-center shadow-sm bg-white pointer-events-none">
-              <div class="w-12 h-12 rounded-full bg-[#FEF3C7] flex items-center justify-center mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-[#F59E0B]"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg></div>
+              <x-badge-icon :icon="$badge->icon" class="w-12 h-12 rounded-full mb-3" svg-class="w-6 h-6" />
               <h4 class="font-extrabold text-[13px] text-[#1F2937] leading-snug mb-1">{{ $badge->name }}</h4>
               <p class="text-[10px] text-slate-400 mb-3">{{ $badge->minimum_stars }} Bintang</p>
               <div class="bg-emerald-100 text-[#10B981] text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto">Diperoleh</div>
@@ -261,7 +261,7 @@
           @forelse ($badges as $badge)
           @if ($badge->earned)
           <div class="border border-[#10B981] bg-emerald-50/20 rounded-3xl p-4 text-center flex flex-col items-center">
-            <div class="w-14 h-14 bg-[#FEF3C7] rounded-full flex items-center justify-center mb-3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7 text-[#F59E0B]"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg></div>
+            <x-badge-icon :icon="$badge->icon" class="w-14 h-14 rounded-full mb-3" svg-class="w-7 h-7" />
             <h4 class="font-extrabold text-[13px] text-[#1F2937] leading-snug mb-1">{{ $badge->name }}</h4>
             <p class="text-[10px] text-slate-500 mb-3">{{ $badge->minimum_stars }} Bintang</p>
             <div class="bg-emerald-100 text-[#10B981] text-[10px] font-bold py-1.5 px-3 rounded-full w-full mt-auto">Diperoleh</div>

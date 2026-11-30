@@ -171,11 +171,16 @@
          (minimum_stars terkecil di atas total). Tidak ada lencana di database = kartu tidak tampil. -->
     @if ($hasBadges)
     <div class="bg-white border border-emerald-100 rounded-[1.5rem] p-5 shadow-sm mb-8 flex items-start gap-4">
+      @if ($nextBadge || $lastBadge)
+      {{-- The next badge's own icon, or the last badge's once every badge is earned (D-39, D-46) --}}
+      <x-badge-icon :icon="($nextBadge ?? $lastBadge)->icon" class="w-14 h-14 rounded-2xl shadow-sm" svg-class="w-7 h-7" />
+      @else
       <div class="w-14 h-14 bg-[#ECFDF5] rounded-2xl flex items-center justify-center flex-shrink-0 text-[#10B981] border border-emerald-50 shadow-sm">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 01-1.043 3.296 3.745 3.745 0 01-3.296 1.043A3.745 3.745 0 0112 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 01-3.296-1.043A3.745 3.745 0 011.043-3.296A3.745 3.745 0 013 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 011.043-3.296 3.746 3.746 0 013.296-1.043A3.746 3.746 0 0112 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 013.296 1.043A3.746 3.746 0 0121 12z" />
         </svg>
       </div>
+      @endif
       <div class="flex-1 min-w-0">
         @if ($nextBadge)
           <div class="bg-[#ECFDF5] text-[#10B981] font-extrabold text-[9px] px-2.5 py-1 rounded-md inline-block mb-1.5 uppercase tracking-wide">Lencana Berikutnya</div>
@@ -188,15 +193,13 @@
           </div>
           <div class="flex justify-between items-center mt-2 text-[11px] sm:text-xs">
             <span class="font-extrabold text-[#1F2937]">{{ $totalStars }} / {{ $nextBadge->minimum_stars }} Bintang</span>
-            <span class="text-slate-500">{{ $nextBadge->minimum_stars - $totalStars }} bintang lagi untuk lencana {{ $nextBadge->name }}!</span>
+            <span class="text-slate-500">{{ max(0, $nextBadge->minimum_stars - $totalStars) }} bintang lagi untuk lencana {{ $nextBadge->name }}!</span>
           </div>
         @else
-          <div class="bg-[#ECFDF5] text-[#10B981] font-extrabold text-[9px] px-2.5 py-1 rounded-md inline-block mb-1.5 uppercase tracking-wide">Lencana</div>
-          <h3 class="font-extrabold text-sm md:text-base text-[#1F2937] mb-1">Semua lencana sudah terkumpul! 🏆</h3>
-          <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden mt-3">
-            <div class="h-full bg-[#10B981] rounded-full" style="width: 100%"></div>
-          </div>
-          <p class="mt-2 text-[11px] sm:text-xs font-extrabold text-[#1F2937]">{{ $totalStars }} Bintang</p>
+          {{-- Every badge earned: only the last badge, no progress bar (D-46) --}}
+          <div class="bg-[#ECFDF5] text-[#10B981] font-extrabold text-[9px] px-2.5 py-1 rounded-md inline-block mb-1.5 uppercase tracking-wide">Lencana Terakhir</div>
+          <h3 class="font-extrabold text-sm md:text-base text-[#1F2937] mb-1">{{ $lastBadge->name }}</h3>
+          <p class="text-[11px] sm:text-xs text-slate-500 leading-relaxed">Hebat, {{ $child->short_name }}! Kamu sudah mendapatkan lencana terakhir. Semua lencana sudah terkumpul!</p>
         @endif
       </div>
     </div>
@@ -233,6 +236,57 @@
         Kamu sudah mendapat semua bintang dari cerita ini. Yuk, pilih cerita baru untuk mengumpulkan bintang lagi!
       </p>
       <button type="button" onclick="document.getElementById('full-stars-popup').remove()" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+        Lihat Rekap
+      </button>
+  </x-mission-popup>
+  @endif
+
+  <!-- ================= POPUP LENCANA BARU (D-47) =================
+       Muncul sekali, setelah Halaman Misi memberi lencana baru (lihat saveMissions).
+       Ditaruh setelah popup lain supaya tampil paling atas. Tombol hanya menutup popup. -->
+  @if ($newBadges->isNotEmpty())
+  <x-mission-popup id="new-badge-popup" label="Lencana Baru!" role="dialog" aria-modal="true" aria-labelledby="new-badge-title">
+      <x-slot:visual>
+        <div class="relative w-32 h-32 flex items-center justify-center">
+          <div class="absolute w-28 h-28 bg-yellow-100/80 rounded-full blur-[2px]"></div>
+          @if ($newBadges->count() === 1)
+            <x-badge-icon :icon="$newBadges->first()->icon" class="relative w-24 h-24 rounded-full shadow-md animasi-kedut z-10" svg-class="w-12 h-12" />
+          @else
+            <div class="relative flex items-center justify-center gap-2 z-10">
+              @foreach ($newBadges->take(3) as $badge)
+                <x-badge-icon :icon="$badge->icon" class="w-16 h-16 rounded-full shadow-md" svg-class="w-8 h-8" />
+              @endforeach
+            </div>
+          @endif
+        </div>
+      </x-slot:visual>
+
+      <h2 id="new-badge-title" class="text-[26px] font-extrabold text-[#F97316] leading-[1.15] mb-3">
+        Selamat, {{ $child->short_name }}!
+      </h2>
+      @if ($newBadges->count() === 1)
+        <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-2 px-1 leading-relaxed" style="text-wrap: balance">
+          Kamu mendapatkan lencana baru: <span class="text-[#10B981]">{{ $newBadges->first()->name }}</span>!
+        </p>
+        @if ($newBadges->first()->description)
+          <p class="text-slate-500 text-[12px] sm:text-[13px] font-medium mb-7 px-1 leading-relaxed" style="text-wrap: balance">{{ $newBadges->first()->description }}</p>
+        @else
+          <div class="mb-5"></div>
+        @endif
+      @else
+        <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-3 px-1 leading-relaxed">
+          Kamu mendapatkan {{ $newBadges->count() }} lencana baru!
+        </p>
+        <ul class="w-full mb-7 flex flex-col gap-2 text-left">
+          @foreach ($newBadges as $badge)
+            <li class="flex items-center gap-3 bg-slate-50 rounded-2xl px-3 py-2">
+              <x-badge-icon :icon="$badge->icon" class="w-9 h-9 rounded-full" svg-class="w-5 h-5" />
+              <span class="font-extrabold text-[13px] text-[#1F2937] min-w-0" style="overflow-wrap:anywhere">{{ $badge->name }}</span>
+            </li>
+          @endforeach
+        </ul>
+      @endif
+      <button type="button" onclick="document.getElementById('new-badge-popup').remove()" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
         Lihat Rekap
       </button>
   </x-mission-popup>

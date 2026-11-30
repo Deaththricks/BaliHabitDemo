@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminProfileController;
+use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ReflectionController;
 use App\Http\Controllers\Admin\StoryController;
@@ -162,9 +163,16 @@ Route::prefix('admin')->middleware([EnsureUserRole::class . ':admin', 'cache.hea
     Route::view('/tambah-misi', 'admin.tambah_misi');
     Route::view('/lihat-misi', 'admin.lihat_misi');
 
-    Route::view('/lencana-management', 'admin.lencana_management');
-    Route::view('/tambah-lencana', 'admin.tambah_lencana');
-    Route::view('/edit-lencana', 'admin.edit_lencana');
+    /*
+    | LENCANA MANAGEMENT (D-38, D-39)
+    */
+    Route::get('/lencana-management', [BadgeController::class, 'index'])->name('admin.badges.index');
+    Route::get('/tambah-lencana', [BadgeController::class, 'create'])->name('admin.badges.create');
+    Route::post('/lencana-management', [BadgeController::class, 'store'])->name('admin.badges.store');
+    Route::get('/edit-lencana/{badgeId}', [BadgeController::class, 'edit'])->whereNumber('badgeId')->name('admin.badges.edit');
+    Route::put('/edit-lencana/{badgeId}', [BadgeController::class, 'update'])->whereNumber('badgeId')->name('admin.badges.update');
+    Route::delete('/lencana-management/{badgeId}', [BadgeController::class, 'destroy'])->whereNumber('badgeId')->name('admin.badges.destroy');
+
     Route::view('/profil', 'admin.profil_admin')
     ->name('admin.profile');
 

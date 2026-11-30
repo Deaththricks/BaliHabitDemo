@@ -312,11 +312,11 @@
               <p class="text-[13.5px] text-emerald-100 font-medium relative z-10 mb-8">Kelola dan kustomisasi konten aplikasi BaliHabit dengan cepat dari sini.</p>
             </div>
             <div class="flex flex-col gap-3 relative z-10">
-              <a href="{{ url('/admin/tambah-lencana') }}" class="flex items-center justify-between bg-white/20 hover:bg-white/30 transition p-4 rounded-[16px] font-bold text-[14px]">
+              <a href="{{ route('admin.badges.create') }}" class="flex items-center justify-between bg-white/20 hover:bg-white/30 transition p-4 rounded-[16px] font-bold text-[14px]">
                 Tambah Lencana Baru
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
               </a>
-              <a href="{{ url('/admin/story-management') }}" class="flex items-center justify-between bg-white/20 hover:bg-white/30 transition p-4 rounded-[16px] font-bold text-[14px]">
+              <a href="{{ route('admin.stories.create') }}" class="flex items-center justify-between bg-white/20 hover:bg-white/30 transition p-4 rounded-[16px] font-bold text-[14px]">
                 Buat Cerita (Story)
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>
               </a>

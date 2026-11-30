@@ -146,6 +146,12 @@
           </a>
         </div>
 
+        @if (session('success'))
+          <div class="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-semibold text-emerald-700" role="status">
+            {{ session('success') }}
+          </div>
+        @endif
+
         <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-7 flex flex-col gap-6 mt-2">
           <!-- Search Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -169,200 +175,16 @@
                   <th class="py-4 px-4 whitespace-nowrap text-center w-40">AKSI</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-50 text-[13.5px] font-medium text-[#0F172A]">
-                
-                <!-- Baris 1 (ID: 1) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">1</td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <div class="w-10 h-10 rounded-full mx-auto bg-green-100 text-green-600 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm.53 5.47a.75.75 0 00-1.06 0l-3 3a.75.75 0 101.06 1.06l1.72-1.72v5.69a.75.75 0 001.5 0v-5.69l1.72 1.72a.75.75 0 101.06-1.06l-3-3z" clip-rule="evenodd" /></svg>
-                    </div>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap">
-                    <span class="font-extrabold text-[#0F172A]">Benih Kebaikan</span>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                      5 - 10
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">
-                    Kebaikanmu mulai tumbuh! Yuk, terus berkembang.
-                  </td>
-                  <td class="py-4 px-4 text-center whitespace-nowrap">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <a href="{{ url('/admin/edit-lencana?id=1') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <button type="button" onclick="openDetailModal(this)" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </button>
-                      <button type="button" onclick="openDeleteModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Baris 2 (ID: 2) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">2</td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <div class="w-10 h-10 rounded-full mx-auto bg-orange-100 text-orange-600 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm0 8.625a1.125 1.125 0 100 2.25 1.125 1.125 0 000-2.25zM15.375 12a1.125 1.125 0 11-2.25 0 1.125 1.125 0 012.25 0zM8.625 12a1.125 1.125 0 11-2.25 0 1.125 1.125 0 012.25 0z" clip-rule="evenodd" /></svg>
-                    </div>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap">
-                    <span class="font-extrabold text-[#0F172A]">Tumbuh Bersama</span>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                      11 - 20
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">
-                    Kamu makin rajin! Terus lakukan kebiasaan baik.
-                  </td>
-                  <td class="py-4 px-4 text-center whitespace-nowrap">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <a href="{{ url('/admin/edit-lencana?id=2') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <button type="button" onclick="openDetailModal(this)" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </button>
-                      <button type="button" onclick="openDeleteModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Baris 3 (ID: 3) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">3</td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <div class="w-10 h-10 rounded-full mx-auto bg-teal-100 text-teal-600 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path d="M12 2.25a.75.75 0 01.673.418l7.5 15A.75.75 0 0119.5 18.75h-15a.75.75 0 01-.673-1.082l7.5-15A.75.75 0 0112 2.25z" /></svg>
-                    </div>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap">
-                    <span class="font-extrabold text-[#0F172A]">Pohon Kebaikan</span>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                      21 - 30
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">
-                    Keren! Kebiasaan baikmu semakin kuat.
-                  </td>
-                  <td class="py-4 px-4 text-center whitespace-nowrap">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <a href="{{ url('/admin/edit-lencana?id=3') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <button type="button" onclick="openDetailModal(this)" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </button>
-                      <button type="button" onclick="openDeleteModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Baris 4 (ID: 4) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">4</td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <div class="w-10 h-10 rounded-full mx-auto bg-red-100 text-red-600 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                    </div>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap">
-                    <span class="font-extrabold text-[#0F172A]">Bintang Kebaikan</span>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                      31 - 40
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">
-                    Hebat! Kebaikanmu semakin bersinar.
-                  </td>
-                  <td class="py-4 px-4 text-center whitespace-nowrap">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <a href="{{ url('/admin/edit-lencana?id=4') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <button type="button" onclick="openDetailModal(this)" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </button>
-                      <button type="button" onclick="openDeleteModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-
-                <!-- Baris 5 (ID: 5) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">5</td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <div class="w-10 h-10 rounded-full mx-auto bg-blue-100 text-blue-600 flex items-center justify-center">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12 15a2.25 2.25 0 100-4.5 2.25 2.25 0 000 4.5z" clip-rule="evenodd" /><path d="M10.22 17.016l-1.399 4.195a.75.75 0 001.077.925l2.102-1.261 2.102 1.26a.75.75 0 001.077-.924l-1.4-4.196a6.711 6.711 0 01-3.56 0z" /></svg>
-                    </div>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap">
-                    <span class="font-extrabold text-[#0F172A]">Teladan Kebaikan</span>
-                  </td>
-                  <td class="py-4 px-4 whitespace-nowrap text-center">
-                    <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-                      41 - 50
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">
-                    Luar biasa! Kamu jadi inspirasi dalam kebaikan.
-                  </td>
-                  <td class="py-4 px-4 text-center whitespace-nowrap">
-                    <div class="flex items-center justify-center gap-1.5">
-                      <a href="{{ url('/admin/edit-lencana?id=5') }}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <button type="button" onclick="openDetailModal(this)" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </button>
-                      <button type="button" onclick="openDeleteModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+              <tbody id="tableBody" class="divide-y divide-slate-50 text-[13.5px] font-medium text-[#0F172A]">
+                {{-- Rows drawn by the script below, from the database (BadgeController::index) --}}
               </tbody>
             </table>
           </div>
 
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-slate-100 mt-2">
-            <span class="text-[12px] font-medium text-slate-400">
-              Menampilkan <span class="font-extrabold text-[#0F172A]">1 – 5</span> dari <span class="font-extrabold text-[#0F172A]">5</span> lencana
-            </span>
+            <span id="paginationInfo" class="text-[12px] font-medium text-slate-400"></span>
 
-            <div class="flex items-center gap-1.5">
-              <button class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>
-              </button>
-              <button class="w-8 h-8 rounded-lg bg-[#10B981] text-white text-[12px] font-extrabold flex items-center justify-center shadow-sm">1</button>
-              <button class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-              </button>
-            </div>
+            <div id="paginationControls" class="flex items-center gap-1.5"></div>
           </div>
         </div>
 
@@ -372,7 +194,7 @@
           </div>
           <div>
             <h4 class="text-[14px] font-extrabold text-[#0F172A]">Informasi Penugasan Otomatis</h4>
-            <p class="text-[13px] text-slate-500 font-medium mt-1">Lencana diberikan otomatis oleh engine sistem BaliHabit sesaat setelah anak menyelesaikan tugas harian dan mencapai batas bintang minimum.</p>
+            <p class="text-[13px] text-slate-500 font-medium mt-1">Lencana diberikan kepada anak saat total bintangnya mencapai Bintang Minimal. Rentang bintang dihitung otomatis, sampai sebelum lencana berikutnya.</p>
           </div>
         </div>
 
@@ -396,31 +218,37 @@
         </div>
         <div class="p-8 flex flex-col gap-6 bg-[#F8FAFC]">
           <div class="bg-white border border-slate-100 rounded-[16px] p-6 flex items-center gap-5 shadow-sm">
-            <div id="modalIconContainer" class="w-[60px] h-[60px] rounded-full bg-green-100 text-green-600 flex items-center justify-center flex-shrink-0">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm.53 5.47a.75.75 0 00-1.06 0l-3 3a.75.75 0 101.06 1.06l1.72-1.72v5.69a.75.75 0 001.5 0v-5.69l1.72 1.72a.75.75 0 101.06-1.06l-3-3z" clip-rule="evenodd" /></svg>
-            </div>
-            <div>
-              <h4 id="modalTitle" class="text-[18px] font-extrabold text-[#0F172A]">Benih Kebaikan</h4>
-              <span id="modalSubtitleRange" class="inline-flex items-center px-2.5 py-1 rounded-[6px] bg-slate-100 text-slate-600 text-[11px] font-bold mt-2">5 - 10 Bintang</span>
+            {{-- Filled by openDetailModal() from the row data --}}
+            <div id="modalIconContainer" class="flex-shrink-0"></div>
+            <div class="min-w-0">
+              <h4 id="modalTitle" class="text-[18px] font-extrabold text-[#0F172A]" style="overflow-wrap:anywhere"></h4>
+              <span id="modalSubtitleRange" class="inline-flex items-center px-2.5 py-1 rounded-[6px] bg-slate-100 text-slate-600 text-[11px] font-bold mt-2"></span>
             </div>
           </div>
           <div class="bg-white border border-slate-100 rounded-[16px] overflow-hidden shadow-sm">
             <div class="grid grid-cols-[130px_auto] border-b border-slate-50">
               <div class="px-5 py-4 bg-slate-50/50 text-[13px] font-semibold text-slate-500">Nama Lencana</div>
-              <div id="modalDetailName" class="px-5 py-4 text-[13.5px] font-bold text-[#0F172A] flex items-center gap-2"><span class="text-slate-400">:</span> Benih Kebaikan</div>
+              <div class="px-5 py-4 text-[13.5px] font-bold text-[#0F172A] flex items-start gap-2 min-w-0"><span class="text-slate-400">:</span> <span id="modalDetailNameText" class="min-w-0" style="overflow-wrap:anywhere"></span></div>
             </div>
             <div class="grid grid-cols-[130px_auto] border-b border-slate-50">
               <div class="px-5 py-4 bg-slate-50/50 text-[13px] font-semibold text-slate-500">Deskripsi</div>
-              <div class="px-5 py-4 text-[13.5px] font-medium text-slate-600 leading-relaxed flex items-start gap-2">
-                <span class="text-slate-400 font-bold">:</span> 
-                <span id="modalDetailDescText">Kebaikanmu mulai tumbuh! Yuk, terus berkembang lewat tindakan santun dan kepedulian setiap hari.</span>
+              <div class="px-5 py-4 text-[13.5px] font-medium text-slate-600 leading-relaxed flex items-start gap-2 min-w-0">
+                <span class="text-slate-400 font-bold">:</span>
+                <span id="modalDetailDescText" class="min-w-0" style="overflow-wrap:anywhere"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-[130px_auto] border-b border-slate-50">
+              <div class="px-5 py-4 bg-slate-50/50 text-[13px] font-semibold text-slate-500">Rentang Bintang</div>
+              <div class="px-5 py-4 text-[14px] font-extrabold text-[#10B981] flex items-center gap-2">
+                <span class="text-slate-400 font-bold text-[13.5px]">:</span>
+                <span id="modalDetailRangeText"></span>
               </div>
             </div>
             <div class="grid grid-cols-[130px_auto]">
-              <div class="px-5 py-4 bg-slate-50/50 text-[13px] font-semibold text-slate-500">Rentang Bintang</div>
-              <div class="px-5 py-4 text-[14px] font-extrabold text-[#10B981] flex items-center gap-2">
-                <span class="text-slate-400 font-bold text-[13.5px]">:</span> 
-                <span id="modalDetailRangeText">5 - 10</span>
+              <div class="px-5 py-4 bg-slate-50/50 text-[13px] font-semibold text-slate-500">Diperoleh</div>
+              <div class="px-5 py-4 text-[13.5px] font-bold text-[#0F172A] flex items-center gap-2">
+                <span class="text-slate-400 font-bold">:</span>
+                <span id="modalDetailEarnedText"></span>
               </div>
             </div>
           </div>
@@ -444,7 +272,8 @@
         </div>
         <h3 class="text-[20px] font-extrabold text-[#0F172A] tracking-tight mb-2">Hapus Lencana?</h3>
         <p class="text-[13.5px] text-slate-500 font-medium mb-8 leading-relaxed">
-          Apakah Anda yakin ingin menghapus lencana ini? Data yang dihapus tidak dapat dikembalikan lagi.
+          Apakah Anda yakin ingin menghapus lencana <strong id="deleteBadgeName" class="text-[#0F172A]" style="overflow-wrap:anywhere"></strong>? Data yang dihapus tidak dapat dikembalikan lagi.
+          <span id="deleteBadgeEarned" class="hidden block mt-2 font-semibold text-red-500"></span>
         </p>
         <div class="flex items-center justify-center gap-3">
           <button type="button" onclick="closeDeleteModal()" class="flex-1 px-5 py-3 rounded-[12px] border border-slate-200 text-slate-600 text-[13.5px] font-bold hover:bg-slate-50 hover:text-[#0F172A] transition shadow-sm">
@@ -486,36 +315,159 @@
 
   <!-- ================= SCRIPT ================= -->
   <script>
+    // Text from the database is always escaped before it goes into innerHTML.
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
 
-    // --- SCRIPT MODAL DETAIL LENCANA DINAMIS ---
-    function openDetailModal(buttonElement) {
-      if (buttonElement) {
-        const row = buttonElement.closest('tr');
-        const iconDiv = row.querySelector('td:nth-child(2) div');
-        const iconSvgHTML = iconDiv.innerHTML;
-        const bgClass = Array.from(iconDiv.classList).find(c => c.startsWith('bg-') && c !== 'bg-white');
-        const textClass = Array.from(iconDiv.classList).find(c => c.startsWith('text-'));
-        
-        const badgeName = row.querySelector('td:nth-child(3) span').innerText.trim();
-        const badgeRange = row.querySelector('td:nth-child(4)').innerText.trim(); 
-        const badgeDesc = row.querySelector('td:nth-child(5)').innerText.trim();
+    // =========================================================
+    // --- DATA LENCANA, SEARCH & PAGINASI (DINAMIS) ---
+    // =========================================================
 
-        const modalIconContainer = document.getElementById('modalIconContainer');
-        modalIconContainer.className = `w-[60px] h-[60px] rounded-full flex items-center justify-center flex-shrink-0 ${bgClass} ${textClass}`;
-        modalIconContainer.innerHTML = iconSvgHTML.replace(/w-5 h-5/g, 'w-8 h-8');
+    // Badges from the database, sorted by minimum stars (BadgeController::index).
+    const dataLencana = @json($rows);
+    // The 14 icons (App\Support\BadgeIcons): key => {bg, color, svg}.
+    const badgeIcons = @json($icons);
 
-        document.getElementById('modalTitle').innerText = badgeName;
-        document.getElementById('modalSubtitleRange').innerText = badgeRange + ' Bintang';
-        
-        document.getElementById('modalDetailName').innerHTML = `<span class="text-slate-400">:</span> ${badgeName}`;
-        document.getElementById('modalDetailDescText').innerText = badgeDesc;
-        document.getElementById('modalDetailRangeText').innerText = badgeRange;
+    // An icon box in the badge's own colours (our own markup from BadgeIcons, not typed text).
+    function badgeIconHtml(key, boxClass, svgClass) {
+      const icon = badgeIcons[key] || badgeIcons['{{ \App\Support\BadgeIcons::DEFAULT }}'];
+      return `<div class="${boxClass} rounded-full flex items-center justify-center flex-shrink-0" style="background-color: ${icon.bg}; color: ${icon.color};" title="${escapeHtml(icon.label)}">`
+        + icon.svg.replace('<svg ', `<svg class="${svgClass}" `) + '</div>';
+    }
+
+    let filteredDataLencana = [...dataLencana];
+    const itemsPerPage = 5;
+    let currentPage = 1;
+    let totalPages = Math.ceil(filteredDataLencana.length / itemsPerPage);
+
+    const tableBody = document.getElementById('tableBody');
+    const paginationInfo = document.getElementById('paginationInfo');
+    const paginationControls = document.getElementById('paginationControls');
+    const searchInput = document.getElementById('searchInput');
+
+    function renderTable(page) {
+      tableBody.innerHTML = '';
+      const start = (page - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+      const paginatedItems = filteredDataLencana.slice(start, end);
+
+      if (paginatedItems.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400 font-medium text-[13px]">
+              ${dataLencana.length === 0 ? 'Belum ada lencana. Klik "Tambah Lencana" untuk mulai.' : 'Data lencana tidak ditemukan.'}
+            </td>
+          </tr>
+        `;
+        paginationInfo.innerHTML = `Menampilkan <span class="font-extrabold text-[#0F172A]">0</span> lencana`;
+        return;
       }
+
+      paginatedItems.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/50 transition';
+        tr.innerHTML = `
+          <td class="py-4 px-4 text-slate-400 font-bold text-[12px] whitespace-nowrap text-center">${start + index + 1}</td>
+          <td class="py-4 px-4 whitespace-nowrap text-center">
+            ${badgeIconHtml(item.ikon, 'w-10 h-10 mx-auto', 'w-5 h-5')}
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap">
+            <span class="font-extrabold text-[#0F172A]">${escapeHtml(item.nama)}</span>
+          </td>
+          <td class="py-4 px-4 whitespace-nowrap text-center">
+            <span class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-amber-50 text-[#0F172A] border border-amber-100/50 text-[12.5px] font-bold whitespace-nowrap">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-amber-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+              ${escapeHtml(item.rentang)}
+            </span>
+          </td>
+          <td class="py-4 px-4 text-slate-500 leading-relaxed min-w-[200px]">${escapeHtml(item.deskripsi)}</td>
+          <td class="py-4 px-4 text-center whitespace-nowrap">
+            <div class="flex items-center justify-center gap-1.5">
+              <a href="{{ url('/admin/edit-lencana') }}/${item.id}" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Edit">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
+              </a>
+              <button type="button" onclick="openDetailModal(${item.id})" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-[#10B981] hover:text-[#10B981] text-slate-500 transition shadow-sm bg-white" title="Lihat">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </button>
+              <button type="button" onclick="openDeleteModal(${item.id})" class="inline-flex items-center justify-center w-8 h-8 rounded-[10px] border border-slate-200 hover:border-red-500 hover:text-red-500 hover:bg-red-50 text-slate-500 transition shadow-sm bg-white" title="Hapus">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+              </button>
+            </div>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      const currentEnd = Math.min(end, filteredDataLencana.length);
+      paginationInfo.innerHTML = `Menampilkan <span class="font-extrabold text-[#0F172A]">${start + 1} – ${currentEnd}</span> dari <span class="font-extrabold text-[#0F172A]">${filteredDataLencana.length}</span> lencana`;
+    }
+
+    function renderPagination(page) {
+      paginationControls.innerHTML = '';
+      totalPages = Math.ceil(filteredDataLencana.length / itemsPerPage);
+      if (totalPages === 0) totalPages = 1;
+
+      const prevBtn = document.createElement('button');
+      prevBtn.onclick = () => { if (currentPage > 1) changePage(currentPage - 1); };
+      prevBtn.className = `w-8 h-8 rounded-lg border flex items-center justify-center transition ${page === 1 ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`;
+      prevBtn.disabled = page === 1;
+      prevBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" /></svg>`;
+      paginationControls.appendChild(prevBtn);
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement('button');
+        btn.onclick = () => changePage(i);
+        btn.className = i === page
+          ? 'w-8 h-8 rounded-lg bg-[#10B981] text-white text-[12px] font-extrabold flex items-center justify-center shadow-sm'
+          : 'w-8 h-8 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 text-[12px] font-extrabold flex items-center justify-center transition';
+        btn.innerText = i;
+        paginationControls.appendChild(btn);
+      }
+
+      const lastPage = page === totalPages || filteredDataLencana.length === 0;
+      const nextBtn = document.createElement('button');
+      nextBtn.onclick = () => { if (currentPage < totalPages) changePage(currentPage + 1); };
+      nextBtn.className = `w-8 h-8 rounded-lg border flex items-center justify-center transition ${lastPage ? 'border-slate-100 text-slate-300 cursor-not-allowed' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`;
+      nextBtn.disabled = lastPage;
+      nextBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>`;
+      paginationControls.appendChild(nextBtn);
+    }
+
+    function changePage(page) {
+      currentPage = page;
+      renderTable(currentPage);
+      renderPagination(currentPage);
+    }
+
+    // Search by name or description.
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.toLowerCase().trim();
+        filteredDataLencana = dataLencana.filter(item =>
+          item.nama.toLowerCase().includes(query) || item.deskripsi.toLowerCase().includes(query)
+        );
+        changePage(1);
+      });
+    }
+
+    // --- POPUP DETAIL LENCANA (filled from the row data) ---
+    function openDetailModal(badgeId) {
+      const item = dataLencana.find(row => row.id === badgeId);
+      if (!item) return;
+
+      document.getElementById('modalIconContainer').innerHTML = badgeIconHtml(item.ikon, 'w-[60px] h-[60px]', 'w-8 h-8');
+      document.getElementById('modalTitle').textContent = item.nama;
+      document.getElementById('modalSubtitleRange').textContent = item.rentang + ' Bintang';
+      document.getElementById('modalDetailNameText').textContent = item.nama;
+      document.getElementById('modalDetailDescText').textContent = item.deskripsi;
+      document.getElementById('modalDetailRangeText').textContent = item.rentang;
+      document.getElementById('modalDetailEarnedText').textContent = item.diperoleh + ' anak';
 
       const modal = document.getElementById('detailLencanaModal');
       const backdrop = document.getElementById('detailLencanaBackdrop');
       const content = document.getElementById('detailLencanaContent');
-      
+
       modal.classList.remove('hidden');
       setTimeout(() => {
         backdrop.classList.remove('opacity-0');
@@ -528,22 +480,32 @@
       const modal = document.getElementById('detailLencanaModal');
       const backdrop = document.getElementById('detailLencanaBackdrop');
       const content = document.getElementById('detailLencanaContent');
-      
+
       backdrop.classList.add('opacity-0');
       content.classList.remove('scale-100', 'opacity-100');
       content.classList.add('scale-95', 'opacity-0');
-      
+
       setTimeout(() => {
         modal.classList.add('hidden');
       }, 300);
     }
 
-    // --- SCRIPT MODAL HAPUS LENCANA ---
-    function openDeleteModal() {
+    // --- POPUP HAPUS LENCANA ---
+    function openDeleteModal(badgeId) {
+      const item = dataLencana.find(row => row.id === badgeId);
+      if (!item) return;
+      document.getElementById('deleteBadgeName').textContent = '"' + item.nama + '"';
+      const earned = document.getElementById('deleteBadgeEarned');
+      earned.textContent = item.diperoleh > 0
+        ? item.diperoleh + ' anak sudah memperoleh lencana ini. Catatan itu ikut terhapus.'
+        : '';
+      earned.classList.toggle('hidden', item.diperoleh === 0);
+      document.getElementById('deleteBadgeForm').action = "{{ url('/admin/lencana-management') }}/" + item.id;
+
       const modal = document.getElementById('deleteModal');
       const backdrop = document.getElementById('deleteBackdrop');
       const content = document.getElementById('deleteContent');
-      
+
       modal.classList.remove('hidden');
       setTimeout(() => {
         backdrop.classList.remove('opacity-0');
@@ -556,38 +518,29 @@
       const modal = document.getElementById('deleteModal');
       const backdrop = document.getElementById('deleteBackdrop');
       const content = document.getElementById('deleteContent');
-      
+
       backdrop.classList.add('opacity-0');
       content.classList.remove('scale-100', 'opacity-100');
       content.classList.add('scale-95', 'opacity-0');
-      
+
       setTimeout(() => {
         modal.classList.add('hidden');
       }, 300);
     }
 
+    // Sends DELETE /admin/lencana-management/{badgeId} once (hidden form below).
+    let deleteSent = false;
     function confirmDelete() {
-      closeDeleteModal();
+      if (deleteSent) return;
+      deleteSent = true;
+      document.getElementById('deleteBadgeForm').submit();
     }
 
-    // --- SCRIPT LIVE SEARCH ---
-    const searchInput = document.getElementById('searchInput');
-    if (searchInput) {
-      searchInput.addEventListener('input', function() {
-        const query = this.value.toLowerCase().trim();
-        const rows = document.querySelectorAll('tbody tr');
-
-        rows.forEach(row => {
-          const text = row.innerText.toLowerCase();
-          if (text.includes(query)) {
-            row.style.display = '';
-          } else {
-            row.style.display = 'none';
-          }
-        });
-      });
-    }
+    changePage(1);
   </script>
+
+  <!-- Form hapus lencana (DELETE + CSRF): action diisi oleh openDeleteModal() -->
+  <form id="deleteBadgeForm" action="#" method="POST" class="hidden">@csrf @method('DELETE')</form>
 
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->
   <form id="adminLogoutForm" action="{{ route('admin.logout') }}" method="POST" class="hidden">@csrf</form>

@@ -177,187 +177,20 @@
           <p class="text-slate-500 text-[13.5px]">Perbarui informasi lencana penghargaan dan rentang target bintang untuk anak.</p>
         </div>
 
-        <form action="#" method="POST" class="flex flex-col gap-6" id="editLencanaForm">
+        <form id="editLencanaForm" action="{{ route('admin.badges.update', $badge->badge_id) }}" method="POST" class="flex flex-col gap-6" novalidate data-badge-form>
           @csrf
           @method('PUT')
-          <!-- CARD 1: Informasi Lencana -->
-          <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8">
-            <h2 class="text-[18px] font-extrabold text-[#0F172A] mb-6">Informasi Lencana</h2>
-            <div class="flex flex-col gap-5">
-              <div>
-                <label class="block text-[13.5px] font-bold text-[#0F172A] mb-2">Nama Lencana *</label>
-                <input type="text" id="namaLencanaInput" placeholder="Masukkan nama lencana baru..." class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
-              </div>
-              <div>
-                <label class="block text-[13.5px] font-bold text-[#0F172A] mb-2">Deskripsi Lencana *</label>
-                <textarea id="deskripsiLencanaInput" rows="4" placeholder="Tuliskan deskripsi..." class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required></textarea>
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 2: Pilihan Ikon Lencana -->
-          <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8">
-            <div class="flex items-center justify-between mb-6">
-              <h2 class="text-[16px] font-extrabold text-[#0F172A]">Pilihan Ikon Lencana <span class="text-red-500">*</span></h2>
-              <span class="text-[12px] font-medium text-slate-400">Pilih salah satu ikon visual untuk lencana</span>
-            </div>
-
-            <!-- Wadah Background Ikon -->
-            <div class="bg-[#F3F6F9] rounded-[16px] py-8 px-6">
-              <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-y-10 gap-x-4 justify-items-center">
-                
-                <!-- Ikon 1 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="1" class="sr-only peer" required>
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #86EFAC; color: #064E3B;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 2 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="2" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #FDE047; color: #713F12;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 3 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="3" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #DBEAFE; color: #1E3A8A;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 4 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="4" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #FECDD3; color: #881337;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="m11.645 20.91-.007-.003-.022-.012a15.247 15.247 0 0 1-.383-.218 25.18 25.18 0 0 1-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0 1 12 5.052 5.5 5.5 0 0 1 16.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 0 1-4.244 3.17 15.247 15.247 0 0 1-.383.219l-.022.012-.007.004-.003.001a.752.752 0 0 1-.704 0l-.003-.001Z"/></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 5 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="5" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #A7F3D0; color: #064E3B;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 6 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="6" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #E2E8F0; color: #1E293B;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M12 1.5c-1.921 0-3.816.111-5.68.327-1.117.13-1.97 1.04-1.97 2.158 0 3.017 1.157 5.928 3.25 8.103.882.916 1.341 2.148 1.341 3.42v1.5H7.5A2.25 2.25 0 0 0 5.25 19v1.5c0 .414.336.75.75.75h12a.75.75 0 0 0 .75-.75V19a2.25 2.25 0 0 0-2.25-2.25h-2.161v-1.5c0-1.272.459-2.504 1.34-3.42 2.094-2.175 3.251-5.086 3.251-8.103 0-1.118-.853-2.028-1.97-2.158A46.732 46.732 0 0 0 12 1.5Zm0 12a4.5 4.5 0 0 0-3.32-4.341c-.722-.204-1.18-.944-1.04-1.688C8.03 5.467 9.88 4.5 12 4.5s3.97.967 4.36 1.971c.14.744-.318 1.484-1.04 1.688A4.5 4.5 0 0 0 12 13.5Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 7 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="7" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #E0E7FF; color: #312E81;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.498 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.307 4.491 4.491 0 0 1-1.307-3.497A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.498 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 8 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="8" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #FDBA74; color: #7C2D12;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M11.584 2.376a.75.75 0 0 1 .832 0l9 6a.75.75 0 1 1-.832 1.248L12 3.901 3.416 9.624a.75.75 0 0 1-.832-1.248l9-6Z" /><path fill-rule="evenodd" d="M20.25 10.332v9.918H21a.75.75 0 0 1 0 1.5H3a.75.75 0 0 1 0-1.5h.75v-9.918a.75.75 0 0 1 .634-.74A49.109 49.109 0 0 1 12 9c2.59 0 5.134.202 7.616.592a.75.75 0 0 1 .634.74Zm-7.5 2.418a.75.75 0 0 0-1.5 0v6.75a.75.75 0 0 0 1.5 0v-6.75Zm3-.75a.75.75 0 0 1 .75.75v6.75a.75.75 0 0 1-1.5 0v-6.75a.75.75 0 0 1 .75-.75ZM9 12a.75.75 0 0 0-.75.75v6.75a.75.75 0 0 0 1.5 0v-6.75A.75.75 0 0 0 9 12Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 9 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="9" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #D9F99D; color: #365314;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25Zm0 13.5a3.75 3.75 0 1 0 0-7.5 3.75 3.75 0 0 0 0 7.5Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 10 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="10" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #99F6E4; color: #134E4A;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M4.5 12a7.5 7.5 0 1 1 15 0 7.5 7.5 0 0 1-15 0Z" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 11 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="11" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #FEF3C7; color: #78350F;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M5.625 1.5c-1.036 0-1.875.84-1.875 1.875v17.25c0 1.035.84 1.875 1.875 1.875h12.75c1.035 0 1.875-.84 1.875-1.875V3.375c0-1.036-.84-1.875-1.875-1.875h-12.75ZM12 17.25a3.375 3.375 0 1 0 0-6.75 3.375 3.375 0 0 0 0 6.75Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 12 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="12" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #CBD5E1; color: #0F172A;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M12 2.25c-2.429 0-4.817.178-7.152.521C2.87 3.061 1.5 4.795 1.5 6.741v6.018c0 1.946 1.37 3.68 3.348 3.97.877.129 1.761.234 2.652.316V21a.75.75 0 0 0 1.28.53l4.184-4.183a.39.39 0 0 1 .266-.112c2.006-.05 3.982-.22 5.922-.506 1.978-.29 3.348-2.024 3.348-3.97V6.741c0-1.946-1.37-3.68-3.348-3.97A49.145 49.145 0 0 0 12 2.25ZM8.25 8.625a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Zm2.625 1.125a1.125 1.125 0 1 1 2.25 0 1.125 1.125 0 0 1-2.25 0Zm4.875-1.125a1.125 1.125 0 1 0 0 2.25 1.125 1.125 0 0 0 0-2.25Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 13 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="13" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #DBEAFE; color: #1E40AF;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M12 2.25a.75.75 0 0 1 .75.75v11.69l3.22-3.22a.75.75 0 1 1 1.06 1.06l-4.5 4.5a.75.75 0 0 1-1.06 0l-4.5-4.5a.75.75 0 1 1 1.06-1.06l3.22 3.22V3a.75.75 0 0 1 .75-.75Zm-9 13.5a.75.75 0 0 1 .75.75v2.25a1.5 1.5 0 0 0 1.5 1.5h13.5a1.5 1.5 0 0 0 1.5-1.5V16.5a.75.75 0 0 1 1.5 0v2.25a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3V16.5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-
-                <!-- Ikon 14 -->
-                <label class="cursor-pointer flex flex-col items-center relative group">
-                  <input type="radio" name="icon_lencana" value="14" class="sr-only peer">
-                  <div class="w-12 h-12 rounded-[12px] flex items-center justify-center transition-all border-2 border-transparent peer-checked:border-[#10B981]" style="background-color: #1E293B; color: #F8FAFC;">
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path d="M11.644 1.59a.75.75 0 0 1 .712 0l9.75 5.25a.75.75 0 0 1 0 1.32l-9.75 5.25a.75.75 0 0 1-.712 0l-9.75-5.25a.75.75 0 0 1 0-1.32l9.75-5.25Z" /><path d="m3.265 10.602 7.668 4.129a2.25 2.25 0 0 0 2.134 0l7.668-4.13-7.153 3.852a2.25 2.25 0 0 1-2.134 0L4.316 10.6c-.393.21-.734.48-1.05.78Z" /><path d="m2.164 12.872 8.77 4.723a2.25 2.25 0 0 0 2.134 0l8.77-4.723c-.347.376-.75.706-1.2.973L12.5 18.22a.75.75 0 0 1-.712 0L3.364 13.845c-.45-.267-.853-.597-1.2-.973Z" /></svg>
-                  </div>
-                  <div class="absolute -bottom-6 w-3.5 h-3.5 rounded-full bg-slate-200 transition-all peer-checked:bg-[#10B981] peer-checked:scale-110 shadow-sm"></div>
-                </label>
-                
-              </div>
-            </div>
-          </div>
-
-          <!-- CARD 3: Rentang Bintang Target -->
-          <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8">
-            <h2 class="text-[18px] font-extrabold text-[#0F172A] mb-6">Rentang Bintang Target</h2>
-            <div class="grid grid-cols-1 md:grid-cols-[1fr,auto,1fr] gap-4 items-center">
-              <div>
-                <label class="block text-[12.5px] font-bold text-slate-500 mb-2">Bintang Minimal</label>
-                <input type="number" id="bintangMinInput" class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
-              </div>
-              <div class="hidden md:flex items-center justify-center pt-6 text-slate-400 font-bold">-</div>
-              <div>
-                <label class="block text-[12.5px] font-bold text-slate-500 mb-2">Bintang Maksimal</label>
-                <input type="number" id="bintangMaxInput" class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
-              </div>
-            </div>
-          </div>
+          @include('admin.partials.badge_form', ['badge' => $badge])
 
           <!-- Action Buttons -->
           <div class="flex items-center justify-between mt-2">
-            <a href="{{ url('/admin/lencana-management') }}" class="px-6 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-600 rounded-[12px] font-bold transition shadow-sm">Batal</a>
-            <button type="button" onclick="openSaveModal()" class="px-6 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-[12px] font-bold transition shadow-sm">Simpan Perubahan</button>
+            <a href="{{ route('admin.badges.index') }}" class="px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-[12px] text-[13.5px] font-bold hover:bg-slate-50 transition shadow-sm">
+              Batal
+            </a>
+            <button type="button" onclick="openSaveModal()" class="px-6 py-2.5 bg-[#10B981] hover:bg-[#059669] text-white rounded-[12px] text-[13.5px] font-bold shadow-sm transition">
+              Simpan Perubahan
+            </button>
           </div>
-
         </form>
       </div>
     </div>
@@ -409,76 +242,17 @@
 
   <!-- ================= SCRIPT DINAMIS ================= -->
   <script>
-    // --- Data Dummy Lencana (Simulasi Database Berdasarkan ID) ---
-    const dataLencanaDatabase = {
-      1: {
-        nama: 'Benih Kebaikan',
-        deskripsi: 'Kebaikanmu mulai tumbuh! Yuk, terus berkembang.',
-        icon: '1',
-        bintangMin: 5,
-        bintangMax: 10
-      },
-      2: {
-        nama: 'Tumbuh Bersama',
-        deskripsi: 'Kamu makin rajin! Terus lakukan kebiasaan baik.',
-        icon: '2',
-        bintangMin: 11,
-        bintangMax: 20
-      },
-      3: {
-        nama: 'Pohon Kebaikan',
-        deskripsi: 'Keren! Kebiasaan baikmu semakin kuat.',
-        icon: '3',
-        bintangMin: 21,
-        bintangMax: 30
-      },
-      4: {
-        nama: 'Bintang Kebaikan',
-        deskripsi: 'Hebat! Kebaikanmu semakin bersinar.',
-        icon: '3',
-        bintangMin: 31,
-        bintangMax: 40
-      },
-      5: {
-        nama: 'Teladan Kebaikan',
-        deskripsi: 'Luar biasa! Kamu jadi inspirasi dalam kebaikan.',
-        icon: '4',
-        bintangMin: 41,
-        bintangMax: 50
-      },
-    };
-
-    // --- Ambil Parameter ID dari URL ---
-    const urlParams = new URLSearchParams(window.location.search);
-    const lencanaId = urlParams.get('id') || 1;
-
-    // --- Inisialisasi Data ke Form Saat Halaman Dimuat ---
-    window.addEventListener('DOMContentLoaded', () => {
-      const lencanaData = dataLencanaDatabase[lencanaId] || dataLencanaDatabase[1];
-
-      document.getElementById('namaLencanaInput').value = lencanaData.nama;
-      document.getElementById('deskripsiLencanaInput').value = lencanaData.deskripsi;
-      document.getElementById('bintangMinInput').value = lencanaData.bintangMin;
-      document.getElementById('bintangMaxInput').value = lencanaData.bintangMax;
-
-      const radioIcon = document.querySelector(`input[name="icon_lencana"][value="${lencanaData.icon}"]`);
-      if (radioIcon) {
-        radioIcon.checked = true;
-      }
-    });
-
-    // --- Script Modal Simpan Lencana ---
+    // --- Popup Simpan Lencana ---
     function openSaveModal() {
-      const form = document.getElementById('editLencanaForm');
-      if(!form.checkValidity()) {
-        form.reportValidity();
+      // Red text under the fields instead of the browser bubble (badge_form.js)
+      if (!window.validateBadgeForm()) {
         return;
       }
 
       const modal = document.getElementById('saveLencanaModal');
       const backdrop = document.getElementById('saveLencanaBackdrop');
       const content = document.getElementById('saveLencanaContent');
-      
+
       modal.classList.remove('hidden');
       setTimeout(() => {
         backdrop.classList.remove('opacity-0');
@@ -491,20 +265,25 @@
       const modal = document.getElementById('saveLencanaModal');
       const backdrop = document.getElementById('saveLencanaBackdrop');
       const content = document.getElementById('saveLencanaContent');
-      
+
       backdrop.classList.add('opacity-0');
       content.classList.remove('scale-100', 'opacity-100');
       content.classList.add('scale-95', 'opacity-0');
-      
+
       setTimeout(() => {
         modal.classList.add('hidden');
       }, 300);
     }
 
+    // Sends the form once, even if "Simpan" is clicked twice.
+    let badgeFormSent = false;
     function confirmSave() {
-      window.location.href = "{{ url('/admin/lencana-management') }}";
+      if (badgeFormSent) return;
+      badgeFormSent = true;
+      document.getElementById('editLencanaForm').submit();
     }
   </script>
+  <script src="{{ asset('assets/js/admin/badge_form.js') }}"></script>
 
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->
   <form id="adminLogoutForm" action="{{ route('admin.logout') }}" method="POST" class="hidden">@csrf</form>
