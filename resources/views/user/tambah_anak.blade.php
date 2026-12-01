@@ -69,7 +69,7 @@
       <div class="flex flex-col items-center justify-center mb-8">
 
         <!-- Input File Tersembunyi -->
-        <input type="file" id="fotoInput" accept="image/*" class="hidden" onchange="previewImage(event)">
+        <input type="file" id="fotoInput" name="photo" form="formTambahAnak" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewImage(event)">
 
         <div class="w-24 h-24 sm:w-28 sm:h-28 bg-[#F8FAFC] rounded-full flex items-center justify-center border-2 border-dashed border-gray-300 mb-4 cursor-pointer hover:bg-gray-50 transition group overflow-hidden" onclick="document.getElementById('fotoInput').click();">
 
@@ -87,17 +87,24 @@
           Tambah Foto
         </button>
         <p class="text-[11px] text-slate-400">Foto profil anak (opsional)</p>
+        @error('photo')
+          <p class="text-xs text-red-500 mt-1 font-medium">{{ $message }}</p>
+        @enderror
       </div>
 
       <!-- FORM PENGISIAN -->
-      <form id="formTambahAnak" class="flex flex-col gap-5">
+      <form id="formTambahAnak" action="{{ route('children.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-5">
+        @csrf
 
         <!-- Input Nama Anak -->
         <div>
           <label class="block text-sm font-bold text-[#1F2937] mb-2">
             Nama Anak <span class="text-red-500">*</span>
           </label>
-          <input type="text" required placeholder="Masukkan nama anak" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm">
+          <input type="text" name="name" value="{{ old('name') }}" maxlength="100" required placeholder="Masukkan nama anak" class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm">
+          @error('name')
+            <p class="text-xs text-red-500 mt-1 font-medium">{{ $message }}</p>
+          @enderror
         </div>
 
         <!-- Input Tanggal Lahir -->
@@ -106,7 +113,10 @@
             Tanggal Lahir <span class="text-red-500">*</span>
           </label>
           <div class="relative">
-            <input type="date" required class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm appearance-none cursor-pointer">
+            <input type="date" name="birth_date" value="{{ old('birth_date') }}" max="{{ now()->toDateString() }}" required class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm appearance-none cursor-pointer">
+            @error('birth_date')
+              <p class="text-xs text-red-500 mt-1 font-medium">{{ $message }}</p>
+            @enderror
           </div>
         </div>
 
@@ -118,7 +128,7 @@
           <div class="flex gap-3">
 
             <label class="flex-1 relative cursor-pointer group">
-              <input type="radio" name="gender" value="laki-laki" required class="peer sr-only" id="laki">
+              <input type="radio" name="gender" value="laki-laki" required class="peer sr-only" id="laki" @checked(old('gender') === 'laki-laki')>
               <div class="border border-gray-200 bg-white rounded-xl p-3.5 flex items-center justify-center gap-2.5 transition hover:bg-gray-50 shadow-sm peer-checked:border-[#10B981] peer-checked:bg-emerald-50 peer-checked:[&_.bulatan]:border-[#10B981] peer-checked:[&_.bulatan]:bg-[#10B981] peer-checked:[&_svg]:block peer-checked:[&_span]:text-[#10B981]">
                 <div class="bulatan w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center transition-all bg-white">
                   <svg class="w-3 h-3 text-white hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
@@ -130,7 +140,7 @@
             </label>
 
             <label class="flex-1 relative cursor-pointer group">
-              <input type="radio" name="gender" value="perempuan" class="peer sr-only" id="perempuan">
+              <input type="radio" name="gender" value="perempuan" class="peer sr-only" id="perempuan" @checked(old('gender') === 'perempuan')>
               <div class="border border-gray-200 bg-white rounded-xl p-3.5 flex items-center justify-center gap-2.5 transition hover:bg-gray-50 shadow-sm peer-checked:border-[#10B981] peer-checked:bg-emerald-50 peer-checked:[&_.bulatan]:border-[#10B981] peer-checked:[&_.bulatan]:bg-[#10B981] peer-checked:[&_svg]:block peer-checked:[&_span]:text-[#10B981]">
                 <div class="bulatan w-5 h-5 rounded-full border-2 border-gray-300 flex items-center justify-center transition-all bg-white">
                   <svg class="w-3 h-3 text-white hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
@@ -142,6 +152,9 @@
             </label>
 
           </div>
+          @error('gender')
+            <p class="text-xs text-red-500 mt-1 font-medium">{{ $message }}</p>
+          @enderror
         </div>
 
         <!-- Kotak Informasi -->
@@ -190,7 +203,7 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3">
-          <button id="btnYaSimpan" type="button" onclick="window.location.href='{{ url('/halaman-anak') }}'" class="w-full sm:w-1/2 inline-flex justify-center items-center gap-2 rounded-xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer order-1 sm:order-2">
+          <button id="btnYaSimpan" type="button" onclick="document.getElementById('formTambahAnak').submit()" class="w-full sm:w-1/2 inline-flex justify-center items-center gap-2 rounded-xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer order-1 sm:order-2">
             Ya, Simpan
           </button>
 

@@ -2,10 +2,16 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\ParentDashboardController;
+use App\Http\Controllers\ParentProfileController;
+use App\Http\Controllers\ChildController;
+use App\Http\Controllers\ChildProgressController;
+use App\Http\Controllers\MissionProgressController;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Admin\StoryController;
+use App\Http\Controllers\Admin\MissionController;
 use App\Http\Controllers\Admin\StoryPageController;
 use App\Http\Controllers\StoryCatalogController;
 
@@ -30,19 +36,66 @@ Route::view('/lupa-sandi', 'user.lupa_sandi')->name('password.request');
 
 /* Halaman yang hanya dapat diakses akun Parent */
 Route::middleware(EnsureUserRole::class . ':parent')->group(function () {
-    Route::view('/dashboard', 'user.dashboard')->name('parent.dashboard');
-    Route::view('/halaman-anak', 'user.halaman_anak');
+    Route::get('/dashboard', [ParentDashboardController::class, 'index'])
+        ->name('parent.dashboard');
+
+    // Manajemen Profil Anak
+    Route::get('/halaman-anak', [ChildController::class, 'index'])
+        ->name('children.index');
+
+    Route::get('/tambah-anak', [ChildController::class, 'create'])
+        ->name('children.create');
+
+    Route::post('/tambah-anak', [ChildController::class, 'store'])
+        ->name('children.store');
+
+    Route::get('/edit-anak/{child}', [ChildController::class, 'edit'])
+        ->whereNumber('child')
+        ->name('children.edit');
+
+    Route::put('/edit-anak/{child}', [ChildController::class, 'update'])
+        ->whereNumber('child')
+        ->name('children.update');
+
+    Route::delete('/edit-anak/{child}', [ChildController::class, 'destroy'])
+        ->whereNumber('child')
+        ->name('children.destroy');
+
     Route::view('/profil-orangtua', 'user.profil_orangtua');
-    Route::view('/progress-anak', 'user.progress_anak');
-    Route::get('/belajar-bersama', [StoryCatalogController::class, 'index']);
-    Route::view('/tambah-anak', 'user.tambah_anak');
-    Route::view('/edit-anak', 'user.edit_anak');
-    Route::view('/halaman-baca', 'user.halaman_baca');
-    Route::view('/halaman-refleksi', 'user.halaman_refleksi');
-    Route::view('/halaman-misi', 'user.halaman_misi');
-    Route::view('/rekap-cerita', 'user.rekap_cerita');
-    Route::view('/edit-profil', 'user.edit_profil');
-    Route::view('/ubah-sandi', 'user.ubah_sandi');
+    Route::get('/progress-anak', [ChildProgressController::class, 'progress'])
+        ->name('children.progress');
+    Route::get('/belajar-bersama', [ChildProgressController::class, 'learn'])
+        ->name('children.learn');
+
+
+    Route::get('/halaman-baca', [ChildProgressController::class, 'storyPage'])
+        ->defaults('page', 'user.halaman_baca')
+        ->name('children.story.read');
+    Route::get('/halaman-refleksi', [ChildProgressController::class, 'storyPage'])
+        ->defaults('page', 'user.halaman_refleksi')
+        ->name('children.story.reflection');
+    // Mission Progress
+    Route::get('/halaman-misi', [MissionProgressController::class, 'show'])
+        ->name('mission-progress.show');
+
+    Route::post('/mission-progress/mulai', [MissionProgressController::class, 'start'])
+        ->name('mission-progress.start');
+
+    Route::post('/mission-progress/jawaban', [MissionProgressController::class, 'answer'])
+        ->name('mission-progress.answer');
+    Route::get('/rekap-cerita', [ChildProgressController::class, 'storyPage'])
+        ->defaults('page', 'user.rekap_cerita')
+        ->name('children.story.recap');
+    Route::view('/edit-profil', 'user.edit_profil')
+        ->name('parent.profile.edit');
+
+    Route::put('/edit-profil', [ParentProfileController::class, 'update'])
+        ->name('parent.profile.update');
+    Route::view('/ubah-sandi', 'user.ubah_sandi')
+        ->name('parent.password.edit');
+
+    Route::put('/ubah-sandi', [ParentProfileController::class, 'updatePassword'])
+        ->name('parent.password.update');
     Route::view('/halaman-bantuan', 'user.halaman_bantuan');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -134,10 +187,27 @@ Route::prefix('admin')->middleware(EnsureUserRole::class . ':admin')->group(func
     Route::view('/edit-refleksi', 'admin.edit_refleksi');
     Route::view('/lihat-refleksi', 'admin.lihat_refleksi');
 
-    Route::view('/mission-management', 'admin.mission_management');
-    Route::view('/edit-misi', 'admin.edit_misi');
-    Route::view('/tambah-misi', 'admin.tambah_misi');
-    Route::view('/lihat-misi', 'admin.lihat_misi');
+    // MISSION MANAGEMENT
+    Route::get('/mission-management', [MissionController::class, 'index'])
+        ->name('admin.missions.index');
+
+    Route::get('/edit-misi', [MissionController::class, 'edit'])
+        ->name('admin.missions.edit');
+
+    Route::get('/tambah-misi', [MissionController::class, 'create'])
+        ->name('admin.missions.create');
+
+    Route::post('/mission-management', [MissionController::class, 'store'])
+        ->name('admin.missions.store');
+
+    Route::put('/mission-management/{storyId}', [MissionController::class, 'update'])
+        ->name('admin.missions.update');
+
+    Route::delete('/mission-management/{storyId}', [MissionController::class, 'destroy'])
+        ->name('admin.missions.destroy');
+
+    Route::get('/lihat-misi', [MissionController::class, 'show'])
+        ->name('admin.missions.show');
 
     Route::view('/lencana-management', 'admin.lencana_management');
     Route::view('/tambah-lencana', 'admin.tambah_lencana');

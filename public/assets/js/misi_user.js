@@ -1,111 +1,316 @@
-    // Data Misi
-    const missionData = [
-      { 
-        label: "Misi 1", 
-        title: "Sudahkah mencium ibumu hari ini?", 
-        stars: 2,
-        image: "./assets/images/cium_ibu.png"
-      },
-      { 
-        label: "Misi 2", 
-        title: "Apakah kamu sudah merapikan tempat tidurmu?", 
-        stars: 3,
-        image: "./assets/images/merapikan.png"
-      },
-      { 
-        label: "Misi 3", 
-        title: "Sudahkah kamu menyiram tanaman di rumah?", 
-        stars: 1,
-        image: "./assets/images/menyiram_tanaman.png"
-      }
-    ];
+    // Mission data is provided by MissionProgressController from the missions table.
+const missionProgressConfig = window.missionProgressConfig || {};
+const missionData = Array.isArray(missionProgressConfig.missions) ? missionProgressConfig.missions : [];
+let missionAnswers = Object.assign({}, missionProgressConfig.answers || {});
+let missionAttempt = missionProgressConfig.attempt || null;
+let currentMission = 0;
+let missionRequestInProgress = false;
 
-    let currentMission = 0;
-    
-    // Inisialisasi total misi pada indikator
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById('total-mission-text').innerText = missionData.length;
-      updateMissionPage();
+function missionHeaders() {
+  const csrf = document.querySelector('meta[name="csrf-token"]');
+  return {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : ''
+  };
+}
+
+async function sendMissionRequest(url, payload) {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: missionHeaders(),
+    credentials: 'same-origin',
+    body: JSON.stringify(payload || {})
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(result.message || `Permintaan gagal (${response.status}).`);
+  }
+  return result;
+}
+
+function setMissionStatus(message, isError = false) {
+  const status = document.getElementById('mission-status');
+  if (!status) return;
+  status.textContent = message || '';
+  status.classList.toggle('text-red-500', Boolean(isError));
+  status.classList.toggle('text-slate-500', !isError);
+}
+
+function applyMissionSnapshot(snapshot) {
+  if (!snapshot) return;
+  if (snapshot.attempt) missionAttempt = snapshot.attempt;
+  if (snapshot.answers) missionAnswers = Object.assign({}, snapshot.answers);
+}
+
+function showMissionSuccess() {
+  const popup = document.getElementById('success-popup');
+  if (!popup) return;
+  popup.classList.remove('hidden');
+  popup.classList.add('flex');
+}
+
+async function initializeMissionPage() {
+  const totalElement = document.getElementById('total-mission-text');
+  if (totalElement) totalElement.textContent = String(missionData.length);
+
+  if (missionData.length === 0) {
+    document.getElementById('mission-empty-state')?.classList.remove('hidden');
+    document.getElementById('mission-progress-header')?.classList.add('hidden');
+    document.getElementById('mission-main-card')?.classList.add('hidden');
+    document.getElementById('mission-actions')?.classList.add('hidden');
+    return;
+  }
+
+  let loadError = '';
+  try {
+    const snapshot = await sendMissionRequest(missionProgressConfig.startUrl, {});
+    applyMissionSnapshot(snapshot);
+
+    if (missionAttempt && missionAttempt.status === 'progress') {
+      const firstUnanswered = missionData.findIndex(mission =>
+        !Object.prototype.hasOwnProperty.call(
+          missionAnswers,
+          String(mission.mission_id)
+        )
+      );
+
+      currentMission = firstUnanswered >= 0 ? firstUnanswered : 0;
+    }
+  } catch (error) {
+    loadError = error.message || 'Progress misi belum dapat dimuat.';
+  }
+
+  updateMissionPage(!loadError);
+  if (loadError) {
+    setMissionStatus(loadError, true);
+  } else if (missionAttempt && missionAttempt.status === 'completed') {
+    // Re-opening a completed attempt should show its finished state, not active answer buttons.
+    showMissionSuccess();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initializeMissionPage);
+
+function updateMissionPage(updateDefaultStatus = true) {
+  if (missionData.length === 0) return;
+  const data = missionData[currentMission];
+  if (!data) return;
+
+  const missionNumber = Number(data.order_number || (currentMission + 1));
+  const label = document.getElementById('mission-label');
+  const title = document.getElementById('mission-title');
+  const pageIndicator = document.getElementById('page-indicator-text');
+  if (label) label.innerHTML = `<div class="w-1.5 h-1.5 bg-[#10B981] rounded-full"></div> Misi ${missionNumber}`;
+  if (title) title.textContent = data.title || 'Misi tanpa judul';
+  if (pageIndicator) pageIndicator.textContent = String(currentMission + 1);
+
+  // Tampilkan ilustrasi misi dari database jika tersedia.
+  const image = document.getElementById('mission-image');
+  const imagePlaceholder = document.getElementById('mission-image-placeholder');
+  const illustration = typeof data.illustration === 'string'
+    ? data.illustration.trim()
+    : '';
+
+  if (image && imagePlaceholder) {
+    // Jika gambar gagal dimuat, tampilkan kembali placeholder.
+    image.onerror = function () {
+      image.removeAttribute('src');
+      image.classList.add('hidden');
+      imagePlaceholder.classList.remove('hidden');
+    };
+
+    // Tampilkan gambar setelah berhasil dimuat.
+    image.onload = function () {
+      image.classList.remove('hidden');
+      imagePlaceholder.classList.add('hidden');
+    };
+
+    if (illustration) {
+      image.classList.add('hidden');
+      imagePlaceholder.classList.remove('hidden');
+      image.src = illustration;
+    } else {
+      image.removeAttribute('src');
+      image.classList.add('hidden');
+      imagePlaceholder.classList.remove('hidden');
+    }
+  }
+  document.getElementById('stars-container')?.classList.add('hidden');
+  const rewardText = document.getElementById('mission-reward');
+  if (rewardText) rewardText.textContent = 'Jawab sesuai kegiatan yang sudah kamu lakukan.';
+
+  const progressContainer = document.getElementById('progress-container');
+  if (progressContainer) {
+    progressContainer.innerHTML = '';
+    missionData.forEach((mission, index) => {
+      const missionId = String(mission.mission_id);
+      const answered = Object.prototype.hasOwnProperty.call(missionAnswers, missionId);
+      const answer = missionAnswers[missionId];
+      let classes = 'w-3 h-3 rounded-full transition-all duration-300 ';
+      if (index === currentMission) {
+        classes = 'w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all duration-300 bg-[#10B981] text-white';
+      } else if (answered && answer === true) {
+        classes += 'bg-[#10B981]';
+      } else if (answered && answer === false) {
+        classes += 'bg-orange-300';
+      } else {
+        classes += 'bg-slate-200';
+      }
+      const marker = document.createElement('div');
+      marker.className = classes;
+      if (index === currentMission) marker.textContent = String(index + 1);
+      marker.setAttribute('aria-label', `Misi ${index + 1}${answered ? (answer ? ', Sudah' : ', Belum') : ', belum dijawab'}`);
+      progressContainer.appendChild(marker);
+      if (index < missionData.length - 1) {
+        const connector = document.createElement('div');
+        connector.className = 'w-4 h-0.5 bg-slate-200';
+        progressContainer.appendChild(connector);
+      }
     });
+  }
 
-    function updateMissionPage() {
-      const data = missionData[currentMission];
+  const missionId = String(data.mission_id);
+  const hasAnswer = Object.prototype.hasOwnProperty.call(missionAnswers, missionId);
+  const currentAnswer = missionAnswers[missionId];
+  const sudahButton = document.getElementById('btn-sudah');
+  const belumButton = document.getElementById('btn-belum');
+  const skipButton = document.getElementById('btn-skip');
+  const attemptCompleted = Boolean(missionAttempt && missionAttempt.status === 'completed');
+  [sudahButton, belumButton, skipButton].forEach(button => {
+    if (!button) return;
+    button.disabled = missionRequestInProgress || attemptCompleted;
+    button.classList.toggle('opacity-50', missionRequestInProgress || attemptCompleted);
+    button.classList.toggle('cursor-not-allowed', missionRequestInProgress || attemptCompleted);
+  });
+  const restartButton = document.getElementById('btn-restart-mission');
+  if (restartButton) restartButton.disabled = missionRequestInProgress;
+  if (sudahButton) sudahButton.classList.toggle('ring-2', hasAnswer && currentAnswer === true);
+  if (sudahButton) sudahButton.classList.toggle('ring-emerald-300', hasAnswer && currentAnswer === true);
+  if (belumButton) belumButton.classList.toggle('ring-2', hasAnswer && currentAnswer === false);
+  if (belumButton) belumButton.classList.toggle('ring-orange-300', hasAnswer && currentAnswer === false);
 
-      // Update Label & Judul Misi
-      document.getElementById('mission-label').innerHTML = `<div class="w-1.5 h-1.5 bg-[#10B981] rounded-full"></div> ${data.label}`;
-      document.getElementById('mission-title').innerText = data.title;
-      document.getElementById('page-indicator-text').innerText = currentMission + 1;
+  if (updateDefaultStatus) {
+    if (hasAnswer) {
+      setMissionStatus(`Jawaban tersimpan: ${currentAnswer ? 'Sudah' : 'Belum'}. Kamu dapat mengubahnya.`);
+    } else {
+      setMissionStatus('Pilih Sudah, Belum, atau Nanti Saja.');
+    }
+  }
 
-      // Update Gambar Ilustrasi
-      const imgElement = document.getElementById('mission-image');
-      const placeholderElement = document.getElementById('mission-image-placeholder');
-      
-      if(data.image && data.image !== "") {
-        imgElement.src = data.image;
-        imgElement.classList.remove('hidden');
-        placeholderElement.classList.add('hidden');
-      } else {
-        imgElement.src = "";
-        imgElement.classList.add('hidden');
-        placeholderElement.classList.remove('hidden');
-      }
+  const previousButton = document.getElementById('btn-prev');
+  if (previousButton) previousButton.style.display = currentMission === 0 ? 'none' : 'flex';
+}
 
-      // Update Jumlah Bintang
-      const starsContainer = document.getElementById('stars-container');
-      starsContainer.innerHTML = '';
-      for (let i = 0; i < data.stars; i++) {
-        starsContainer.innerHTML += `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>`;
-      }
-      document.getElementById('mission-reward').innerText = `Dapatkan ${data.stars} Bintang dengan menyelesaikan misi ini.`;
+async function submitMissionAnswer(answer) {
+  if (missionRequestInProgress || missionData.length === 0) return;
+  if (missionAttempt && missionAttempt.status === 'completed') {
+    setMissionStatus('Misi ini sudah selesai. Pilih Ulangi Misi untuk mengerjakan kembali.');
+    return;
+  }
+  const data = missionData[currentMission];
+  if (!data || !data.mission_id) return;
 
-      // Update Progress Bar / Indikator Bulat
-      const progressContainer = document.getElementById('progress-container');
-      progressContainer.innerHTML = '';
-      for (let i = 0; i < missionData.length; i++) {
-        if (i === currentMission) {
-          progressContainer.innerHTML += `<div class="w-8 h-8 bg-[#10B981] text-white rounded-full flex items-center justify-center font-bold text-sm shadow-sm transition-all duration-300">${i + 1}</div>`;
-        } else if (i < currentMission) {
-          progressContainer.innerHTML += `<div class="w-3 h-3 bg-slate-300 rounded-full transition-all duration-300"></div>`;
-        } else {
-          progressContainer.innerHTML += `<div class="w-3 h-3 bg-slate-200 rounded-full transition-all duration-300"></div>`;
-        }
-        
-        if (i < missionData.length - 1) {
-            progressContainer.innerHTML += `<div class="w-4 h-0.5 bg-slate-200"></div>`;
-        }
-      }
+  missionRequestInProgress = true;
+  updateMissionPage();
+  setMissionStatus('Menyimpan jawaban...');
 
-      // Tampilkan atau Sembunyikan Tombol "Misi Sebelumnya"
-      const btnPrev = document.getElementById('btn-prev');
-      if (currentMission === 0) {
-        btnPrev.style.display = 'none'; 
-      } else {
-        btnPrev.style.display = 'flex'; 
-      }
+  let requestError = '';
+  try {
+    const snapshot = await sendMissionRequest(missionProgressConfig.answerUrl, {
+      mission_id: Number(data.mission_id),
+      answer: Boolean(answer)
+    });
+    applyMissionSnapshot(snapshot);
+
+    if (missionAttempt && missionAttempt.status === 'completed') {
+      showMissionSuccess();
+      return;
     }
 
-    // Fungsi Lanjut ke Misi Berikutnya
-    function goNext() {
-      if (currentMission < missionData.length - 1) {
-        currentMission++;
-        updateMissionPage();
-      } else {
-        // Jika sudah misi terakhir, tampilkan popup sukses
-        const popup = document.getElementById('success-popup');
-        popup.classList.remove('hidden');
-        popup.classList.add('flex'); 
-      }
+    const nextUnanswered = missionData.findIndex(mission =>
+      !Object.prototype.hasOwnProperty.call(missionAnswers, String(mission.mission_id))
+    );
+    if (nextUnanswered >= 0) {
+      currentMission = nextUnanswered;
+    } else if (currentMission < missionData.length - 1) {
+      currentMission++;
     }
+    updateMissionPage();
+  } catch (error) {
+    requestError = error.message || 'Jawaban gagal disimpan. Silakan coba lagi.';
+  } finally {
+    missionRequestInProgress = false;
+    updateMissionPage(!requestError);
+    if (requestError) setMissionStatus(requestError, true);
+  }
+}
 
-    // Fungsi Kembali ke Misi Sebelumnya
-    function goPrev() {
-      if (currentMission > 0) {
-        currentMission--;
-        updateMissionPage();
-      }
+function skipMission() {
+  if (missionRequestInProgress || missionData.length === 0) return;
+  if (missionAttempt && missionAttempt.status === 'completed') return;
+  if (currentMission < missionData.length - 1) {
+    currentMission++;
+    updateMissionPage();
+    return;
+  }
+
+  const firstUnanswered = missionData.findIndex(mission =>
+    !Object.prototype.hasOwnProperty.call(missionAnswers, String(mission.mission_id))
+  );
+  if (firstUnanswered >= 0) {
+    currentMission = firstUnanswered;
+    updateMissionPage();
+    setMissionStatus('Masih ada misi yang belum dijawab. Kamu bisa melanjutkannya nanti.');
+  } else if (missionAttempt && missionAttempt.status === 'completed') {
+    showMissionSuccess();
+  }
+}
+
+function goPrev() {
+  if (currentMission > 0 && !missionRequestInProgress) {
+    currentMission--;
+    updateMissionPage();
+  }
+}
+
+/** Start a fresh attempt only after the user explicitly chooses Ulangi Misi. */
+async function restartMission() {
+  if (missionRequestInProgress || missionData.length === 0) return;
+
+  missionRequestInProgress = true;
+  setMissionStatus('Memulai ulang misi...');
+  let requestError = '';
+
+  try {
+    const snapshot = await sendMissionRequest(missionProgressConfig.startUrl, { restart: true });
+    applyMissionSnapshot(snapshot);
+
+    currentMission = missionData.findIndex(mission =>
+      !Object.prototype.hasOwnProperty.call(missionAnswers, String(mission.mission_id))
+    );
+    if (currentMission < 0) currentMission = 0;
+
+    const popup = document.getElementById('success-popup');
+    if (popup) {
+      popup.classList.add('hidden');
+      popup.classList.remove('flex');
     }
+  } catch (error) {
+    requestError = error.message || 'Attempt baru gagal dimulai. Silakan coba lagi.';
+  } finally {
+    missionRequestInProgress = false;
+    updateMissionPage(!requestError);
+    if (requestError) {
+      setMissionStatus(requestError, true);
+    } else {
+      setMissionStatus('Attempt baru dimulai. Silakan kerjakan misi dari awal.');
+    }
+  }
+}
 
-    // ================= SCRIPT MOBILE MENU & LOGOUT =================
+// ================= SCRIPT MOBILE MENU & LOGOUT =================
     // Cek apakah variabel sudah dideklarasikan oleh file eksternal (script.js) agar tidak terjadi konflik
     if (typeof openLogoutModal === 'undefined') {
       window.openLogoutModal = function() {

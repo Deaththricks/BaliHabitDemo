@@ -73,13 +73,14 @@
           </svg>
         </div>
         <p class="text-[11px] sm:text-[13px] text-slate-600 leading-relaxed font-medium">
-          Pastikan kata sandi minimal <span class="font-extrabold text-[#1F2937]">6 karakter</span> dengan kombinasi huruf dan angka untuk melindungi privasi data si kecil.
+          Pastikan kata sandi minimal <span class="font-extrabold text-[#1F2937]">8 karakter</span> dengan kombinasi huruf dan angka untuk melindungi privasi data si kecil.
         </p>
       </div>
 
       <!-- FORM PENGISIAN -->
-      <form id="formUbahSandi" class="flex flex-col gap-6">
+      <form id="formUbahSandi" action="{{ url('/ubah-sandi') }}" method="POST" class="flex flex-col gap-6">
         @csrf
+        @method('PUT')
 
         <!-- Input Kata Sandi Saat Ini -->
         <div>
@@ -99,6 +100,9 @@
             </button>
           </div>
           <p id="err-current" class="error-msg hidden text-red-500 text-[11px] mt-1.5 font-medium"></p>
+          @error('current_password')
+            <p class="text-red-500 text-[11px] mt-1.5 font-medium">{{ $message }}</p>
+          @enderror
           <div class="text-right mt-2">
             <a href="{{ url('/lupa-sandi') }}" class="text-xs sm:text-[13px] font-bold text-[#10B981] hover:underline">Lupa kata sandi saat ini?</a>
           </div>
@@ -122,6 +126,9 @@
             </button>
           </div>
           <p id="err-new" class="error-msg hidden text-red-500 text-[11px] mt-1.5 font-medium"></p>
+          @error('new_password')
+            <p class="text-red-500 text-[11px] mt-1.5 font-medium">{{ $message }}</p>
+          @enderror
 
           <!-- Indikator Kekuatan Sandi -->
           <div class="flex justify-between items-center mb-1.5 mt-2">
@@ -153,6 +160,9 @@
             </button>
           </div>
           <p id="err-confirm" class="error-msg hidden text-red-500 text-[11px] mt-1.5 font-medium"></p>
+          @error('new_password_confirmation')
+            <p class="text-red-500 text-[11px] mt-1.5 font-medium">{{ $message }}</p>
+          @enderror
         </div>
 
         <!-- ================= TOMBOL AKSI ================= -->
@@ -195,7 +205,7 @@
             Batal
           </button>
 
-          <button id="btnYaSimpan" type="button" onclick="window.location.href='{{ url('/profil-orangtua') }}'" class="flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer">
+          <button id="btnYaSimpan" type="button" onclick="prosesSimpanFinal()" class="flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer">
             Ya, Simpan
           </button>
         </div>
@@ -302,6 +312,6 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
-  <script src="{{ asset('assets/js/ubah_sandi.js') }}"></script>
+  <script src="{{ asset('assets/js/ubah_sandi.js') }}?v={{ filemtime(public_path('assets/js/ubah_sandi.js')) }}"></script>
 </body>
 </html>

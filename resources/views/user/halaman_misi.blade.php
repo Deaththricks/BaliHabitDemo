@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>Misi Hari Ini - BaliHabit</title>
   <link href="{{ asset('assets/css/output.css') }}" rel="stylesheet">
   <style>
@@ -81,14 +82,16 @@
     <div class="flex justify-between items-start mb-6">
       <div>
         <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-1 tracking-tight">Misi Hari Ini</h1>
-        <p class="text-slate-500 text-sm md:text-base">Yuk, lakukan misi ini bersama Ayu!</p>
+        <p class="text-slate-500 text-sm md:text-base">Yuk, lakukan misi ini bersama {{ $child->name }}!</p>
       </div>
       <div class="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center text-orange-700 font-bold shadow-sm text-xl flex-shrink-0">
         👧🏼
       </div>
     </div>
 
-    <div class="flex items-center justify-between mb-8">
+    <div id="mission-empty-state" class="hidden bg-white border border-emerald-100 rounded-2xl p-6 text-center text-slate-500 text-sm mb-6">Belum ada misi yang tersedia untuk cerita ini.</div>
+
+      <div id="mission-progress-header" class="flex items-center justify-between mb-8">
       <div id="progress-container" class="flex items-center gap-3">
         <!-- JS Generate -->
       </div>
@@ -97,7 +100,7 @@
       </div>
     </div>
 
-    <div class="bg-white border-2 border-emerald-50 rounded-[2rem] p-5 sm:p-8 shadow-sm mb-6 flex flex-col items-center text-center transition-all duration-300">
+    <div id="mission-main-card" class="bg-white border-2 border-emerald-50 rounded-[2rem] p-5 sm:p-8 shadow-sm mb-6 flex flex-col items-center text-center transition-all duration-300">
 
       <!-- AREA GAMBAR ILUSTRASI -->
       <div class="relative w-48 h-48 sm:w-56 sm:h-56 bg-orange-50 rounded-3xl mb-6 flex items-center justify-center border-2 border-orange-100 overflow-hidden group shadow-sm transition-transform duration-300">
@@ -130,23 +133,29 @@
           <!-- JS Generate -->
         </div>
         <p id="mission-reward" class="text-yellow-700 text-xs sm:text-sm font-medium">
-          Dapatkan 2 Bintang dengan menyelesaikan misi ini.
+          Jawab sesuai kegiatan yang sudah kamu lakukan.
         </p>
       </div>
     </div>
 
     <!-- TOMBOL AKSI -->
-    <div class="space-y-3">
-      <button onclick="goNext()" class="w-full bg-[#10B981] text-white font-extrabold py-4 rounded-2xl shadow-md hover:bg-[#059669] transition flex justify-center items-center gap-2 text-base cursor-pointer">
+    <div id="mission-actions" class="space-y-3">
+      <button id="btn-sudah" onclick="submitMissionAnswer(true)" class="w-full bg-[#10B981] text-white font-extrabold py-4 rounded-2xl shadow-md hover:bg-[#059669] transition flex justify-center items-center gap-2 text-base cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 text-yellow-300"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
         Sudah!
       </button>
 
-      <button onclick="goNext()" class="w-full bg-white border border-gray-200 text-slate-500 font-extrabold py-4 rounded-2xl shadow-sm hover:bg-gray-50 transition flex justify-center items-center text-sm sm:text-base cursor-pointer">
+        <button id="btn-belum" onclick="submitMissionAnswer(false)" class="w-full bg-white border border-orange-200 text-orange-600 font-extrabold py-4 rounded-2xl shadow-sm hover:bg-orange-50 transition flex justify-center items-center text-sm sm:text-base cursor-pointer">
+          Belum
+        </button>
+
+      <button id="btn-skip" onclick="skipMission()" class="w-full bg-white border border-gray-200 text-slate-500 font-extrabold py-4 rounded-2xl shadow-sm hover:bg-gray-50 transition flex justify-center items-center text-sm sm:text-base cursor-pointer">
         Nanti Saja
       </button>
 
-      <button id="btn-prev" onclick="goPrev()" class="w-full bg-emerald-50 text-[#10B981] font-extrabold py-3.5 rounded-2xl hover:bg-emerald-100 transition flex justify-center items-center gap-2 text-sm sm:text-base mt-2 cursor-pointer">
+      <p id="mission-status" class="text-center text-xs text-slate-500 min-h-5" aria-live="polite"></p>
+
+        <button id="btn-prev" onclick="goPrev()" class="w-full bg-emerald-50 text-[#10B981] font-extrabold py-3.5 rounded-2xl hover:bg-emerald-100 transition flex justify-center items-center gap-2 text-sm sm:text-base mt-2 cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
         Misi Sebelumnya
       </button>
@@ -186,13 +195,16 @@
       </div>
 
       <h2 class="text-[28px] font-extrabold text-[#F97316] leading-[1.1] mb-3">
-        +6 Bintang<br>Diperoleh!
-      </h2>
+          Semua Misi<br>Terjawab!
+        </h2>
 
       <p class="text-[#1F2937] text-[13px] sm:text-sm font-bold mb-7 px-1 leading-relaxed">
-        Hebat, Ayu! Semua Misi Hari Ini<br>Berhasil Diselesaikan! 🎉
+        Hebat, {{ $child->name }}! Kamu sudah menjawab semua misi cerita ini. 🎉
       </p>
 
+      <button id="btn-restart-mission" onclick="restartMission()" class="w-full bg-white border border-emerald-200 text-[#059669] font-extrabold py-3.5 rounded-2xl hover:bg-emerald-50 transition text-sm sm:text-base cursor-pointer">
+        Ulangi Misi
+      </button>
       <button onclick="window.location.href='{{ url('/rekap-cerita') }}'" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
         Selesai
       </button>
@@ -280,7 +292,7 @@
         <button onclick="closeLogoutModal()" class="flex-1 bg-slate-50 text-slate-500 font-bold py-3.5 rounded-2xl hover:bg-gray-100 transition border border-slate-100 cursor-pointer">
           Batal
         </button>
-        <button onclick="window.location.replace('{{ url('/login') }}')" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
+        <button onclick="document.getElementById('logoutForm').submit()" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
           Ya, Keluar
         </button>
       </div>
@@ -288,7 +300,12 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <script>
+    window.missionProgressConfig = @json($missionProgressConfig);
+  </script>
   <script src="{{ asset('assets/js/misi_user.js') }}"></script>
 
+  <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
+  <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
 </body>
 </html>

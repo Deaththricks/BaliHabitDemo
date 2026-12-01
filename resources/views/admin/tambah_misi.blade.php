@@ -171,8 +171,19 @@
           <p class="text-slate-500 text-[13.5px]">Kelola misi pembiasaan baik dan aktivitas harian anak untuk cerita yang sudah dipublikasikan.</p>
         </div>
 
-        <form id="addMissionForm" action="#" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
+        <form id="addMissionForm" action="{{ route('admin.missions.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
           @csrf
+
+          @if ($errors->any())
+            <div class="bg-red-50 border border-red-200 rounded-[12px] p-4 text-red-700" role="alert">
+              <p class="text-[13px] font-bold mb-2">Data belum berhasil disimpan. Periksa kembali:</p>
+              <ul class="list-disc pl-5 text-[12.5px] space-y-1">
+                @foreach ($errors->all() as $error)
+                  <li>{{ $error }}</li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
           
           <!-- CARD 1: Informasi Cerita -->
           <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8">
@@ -192,12 +203,28 @@
                 Pilih Kategori/Cerita <span class="text-red-500">*</span>
               </label>
               <div class="relative">
-                <select class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3.5 text-[13.5px] font-medium text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white appearance-none transition cursor-pointer" required>
-                  <option value="" disabled selected>Pilih cerita yang sudah ada...</option>
-                  <option value="1">I Alu Teken I Kedis Puuh</option>
-                  <option value="2">Lelipi Selem Bukit</option>
-                  <option value="3">I Lutung Teken I Kekua</option>
-                  <option value="4">I Lutung Dadi Pecalang</option>
+                <select
+                  id="storySelect"
+                  name="story_id"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3.5 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white appearance-none transition cursor-pointer"
+                  required
+                >
+                  <option value="" disabled @selected(old('story_id') === null)>
+                    Pilih cerita yang sudah ada...
+                  </option>
+
+                  @forelse ($stories as $story)
+                    <option
+                      value="{{ $story->story_id }}"
+                      @selected(old('story_id') == $story->story_id)
+                    >
+                      {{ $story->title }}
+                    </option>
+                  @empty
+                    <option value="" disabled>
+                      Belum ada cerita yang berstatus Published.
+                    </option>
+                  @endforelse
                 </select>
                 <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-500">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
@@ -245,19 +272,23 @@
                   <!-- Upload Ilustrasi Khusus Misi -->
                   <div class="w-full sm:w-[140px] shrink-0">
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
-                    <div class="relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
-                      <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" required>
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                      </svg>
-                      <span class="text-[9.5px] font-bold">Upload</span>
+                    <div class="mission-upload-area relative w-full h-[100px] overflow-hidden bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
+                      <input type="file" name="missions[0][illustration]" class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-pointer" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Upload ilustrasi misi">
+                      <img data-upload-preview src="" alt="Preview ilustrasi misi" class="hidden absolute inset-0 z-0 w-full h-full object-cover rounded-[10px]">
+                      <div data-upload-placeholder class="relative z-10 pointer-events-none flex flex-col items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                        </svg>
+                        <span class="text-[9.5px] font-bold">Upload</span>
+                      </div>
+                      <span data-upload-selected class="hidden absolute bottom-1 left-1 right-1 z-10 pointer-events-none rounded bg-slate-900/60 px-1 py-0.5 text-center text-[8px] font-bold text-white">Ganti gambar</span>
                     </div>
                   </div>
 
                   <!-- Teks/Pertanyaan Misi -->
                   <div class="flex-1 flex flex-col">
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
-                    <textarea rows="3" class="w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" placeholder="Contoh: Sudahkah mencium ibumu hari ini?" required></textarea>
+                    <textarea name="missions[0][mission_text]" rows="3" class="w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" placeholder="Contoh: Sudahkah mencium ibumu hari ini?" required></textarea>
                   </div>
 
                 </div>
@@ -405,11 +436,135 @@
     }
 
     function confirmSave() {
-      window.location.href = "{{ url('/admin/mission-management') }}";
+      const form = document.getElementById('addMissionForm');
+
+      if (!form) {
+        return;
+      }
+
+      // Kirim form ke route POST setelah pengguna menyetujui modal.
+      form.requestSubmit();
+    }
+
+    // --- PREVIEW ILUSTRASI DAN DRAG-AND-DROP ---
+    const missionListContainer = document.getElementById('missionListContainer');
+    const maxIllustrationSize = 2 * 1024 * 1024; // 2 MB, sama dengan validasi Laravel.
+    const allowedIllustrationTypes = ['image/jpeg', 'image/png'];
+
+    function clearIllustrationPreview(fileInput) {
+      const uploadArea = fileInput.closest('.mission-upload-area');
+      if (!uploadArea) return;
+
+      const preview = uploadArea.querySelector('[data-upload-preview]');
+      const placeholder = uploadArea.querySelector('[data-upload-placeholder]');
+      const selectedHint = uploadArea.querySelector('[data-upload-selected]');
+
+      if (preview && preview.dataset.objectUrl) {
+        URL.revokeObjectURL(preview.dataset.objectUrl);
+        delete preview.dataset.objectUrl;
+      }
+
+      if (preview) {
+        preview.removeAttribute('src');
+        preview.classList.add('hidden');
+      }
+      if (placeholder) placeholder.classList.remove('hidden');
+      if (selectedHint) selectedHint.classList.add('hidden');
+    }
+
+    function showIllustrationPreview(fileInput) {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) {
+        clearIllustrationPreview(fileInput);
+        return;
+      }
+
+      const fileExtensionAllowed = /\.(jpe?g|png)$/i.test(file.name);
+      const typeAllowed = allowedIllustrationTypes.includes(file.type) || (file.type === '' && fileExtensionAllowed);
+
+      if (!typeAllowed) {
+        fileInput.value = '';
+        clearIllustrationPreview(fileInput);
+        alert('Format ilustrasi harus JPG, JPEG, atau PNG.');
+        return;
+      }
+
+      if (file.size > maxIllustrationSize) {
+        fileInput.value = '';
+        clearIllustrationPreview(fileInput);
+        alert('Ukuran ilustrasi maksimal 2 MB.');
+        return;
+      }
+
+      const uploadArea = fileInput.closest('.mission-upload-area');
+      if (!uploadArea) return;
+
+      const preview = uploadArea.querySelector('[data-upload-preview]');
+      const placeholder = uploadArea.querySelector('[data-upload-placeholder]');
+      const selectedHint = uploadArea.querySelector('[data-upload-selected]');
+      if (!preview) return;
+
+      if (preview.dataset.objectUrl) {
+        URL.revokeObjectURL(preview.dataset.objectUrl);
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      preview.src = objectUrl;
+      preview.dataset.objectUrl = objectUrl;
+      preview.classList.remove('hidden');
+      if (placeholder) placeholder.classList.add('hidden');
+      if (selectedHint) selectedHint.classList.remove('hidden');
+    }
+
+    if (missionListContainer) {
+      missionListContainer.addEventListener('change', (event) => {
+        const fileInput = event.target.closest('input[type="file"]');
+        if (fileInput) showIllustrationPreview(fileInput);
+      });
+
+      missionListContainer.addEventListener('dragenter', (event) => {
+        const uploadArea = event.target.closest('.mission-upload-area');
+        if (!uploadArea) return;
+        event.preventDefault();
+        uploadArea.classList.add('border-[#10B981]', 'bg-emerald-50/30');
+      });
+
+      missionListContainer.addEventListener('dragover', (event) => {
+        const uploadArea = event.target.closest('.mission-upload-area');
+        if (!uploadArea) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+        uploadArea.classList.add('border-[#10B981]', 'bg-emerald-50/30');
+      });
+
+      missionListContainer.addEventListener('dragleave', (event) => {
+        const uploadArea = event.target.closest('.mission-upload-area');
+        if (!uploadArea) return;
+        if (event.relatedTarget && uploadArea.contains(event.relatedTarget)) return;
+        uploadArea.classList.remove('border-[#10B981]', 'bg-emerald-50/30');
+      });
+
+      missionListContainer.addEventListener('drop', (event) => {
+        const uploadArea = event.target.closest('.mission-upload-area');
+        if (!uploadArea) return;
+        event.preventDefault();
+        uploadArea.classList.remove('border-[#10B981]', 'bg-emerald-50/30');
+
+        const fileInput = uploadArea.querySelector('input[type="file"]');
+        const droppedFile = event.dataTransfer && event.dataTransfer.files
+          ? event.dataTransfer.files[0]
+          : null;
+
+        if (!fileInput || !droppedFile) return;
+
+        const transfer = new DataTransfer();
+        transfer.items.add(droppedFile);
+        fileInput.files = transfer.files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
     }
 
     // --- SCRIPT TAMBAH & HAPUS MISI DINAMIS ---
-    const missionListContainer = document.getElementById('missionListContainer');
     const addMissionBtn = document.getElementById('addMissionBtn');
 
     if (addMissionBtn && missionListContainer) {
@@ -429,12 +584,16 @@
             <!-- Upload Ilustrasi -->
             <div class="w-full sm:w-[140px] shrink-0">
               <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
-              <div class="relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
-                <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" required>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                </svg>
-                <span class="text-[9.5px] font-bold">Upload</span>
+              <div class="mission-upload-area relative w-full h-[100px] overflow-hidden bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
+                <input type="file" class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-pointer" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Upload ilustrasi misi">
+                <img data-upload-preview src="" alt="Preview ilustrasi misi" class="hidden absolute inset-0 z-0 w-full h-full object-cover rounded-[10px]">
+                <div data-upload-placeholder class="relative z-10 pointer-events-none flex flex-col items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                  <span class="text-[9.5px] font-bold">Upload</span>
+                </div>
+                <span data-upload-selected class="hidden absolute bottom-1 left-1 right-1 z-10 pointer-events-none rounded bg-slate-900/60 px-1 py-0.5 text-center text-[8px] font-bold text-white">Ganti gambar</span>
               </div>
             </div>
 
@@ -458,6 +617,14 @@
 
     function removeMission(btn) {
       const item = btn.closest('.mission-item');
+      const allItems = document.querySelectorAll('#missionListContainer .mission-item');
+
+      // Minimal harus ada satu misi di dalam form.
+      if (allItems.length <= 1) {
+        alert('Minimal harus ada satu misi.');
+        return;
+      }
+
       if (item) {
         item.remove();
         updateMissionNumbers();
@@ -465,11 +632,30 @@
     }
 
     function updateMissionNumbers() {
-      const items = document.querySelectorAll('.mission-item .mission-number');
-      items.forEach((span, index) => {
-        span.textContent = index + 1;
+      const items = document.querySelectorAll('#missionListContainer .mission-item');
+
+      items.forEach((item, index) => {
+        const number = item.querySelector('.mission-number');
+        const textarea = item.querySelector('textarea');
+        const fileInput = item.querySelector('input[type="file"]');
+
+        if (number) {
+          number.textContent = index + 1;
+        }
+
+        // Nama field dibuat berurutan agar sesuai dengan format validasi Laravel.
+        if (textarea) {
+          textarea.name = `missions[${index}][mission_text]`;
+        }
+
+        if (fileInput) {
+          fileInput.name = `missions[${index}][illustration]`;
+        }
       });
     }
+
+    // Pastikan field misi pertama juga memiliki indeks yang benar saat halaman dibuka.
+    updateMissionNumbers();
   </script>
 </body>
 </html>

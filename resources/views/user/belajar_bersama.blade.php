@@ -60,7 +60,7 @@
     <!-- HEADER -->
     <header class="flex justify-between items-start mb-6">
       <div>
-        <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-2 tracking-tight">Belajar Bersama Ayu</h1>
+        <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-2 tracking-tight">Belajar Bersama {{ $child->name }}</h1>
         <p class="text-slate-500 text-sm md:text-base leading-relaxed max-w-md">Pilih cerita untuk memulai petualangan belajar bersama.</p>
       </div>
     </header>
@@ -68,82 +68,82 @@
     <!-- KARTU PROFIL ANAK -->
     <div class="bg-white border border-gray-100 rounded-[2rem] p-4 md:p-5 shadow-sm flex justify-between items-center mb-8 max-w-2xl">
       <div class="flex items-center gap-4">
-        <div class="w-14 h-14 bg-emerald-50 text-emerald-600 text-[10px] font-bold rounded-full flex items-center justify-center flex-shrink-0 border-2 border-white shadow-sm">
-          Avatar
+        @php $isGirl = $child->gender === 'female'; @endphp
+        <div class="w-14 h-14 {{ $isGirl ? 'bg-orange-50' : 'bg-cyan-50' }} text-3xl rounded-full flex items-center justify-center flex-shrink-0 border-2 border-white shadow-sm overflow-hidden">
+          @if ($child->profile_picture)
+            <img src="{{ asset('storage/' . $child->profile_picture) }}" alt="Foto {{ $child->name }}" class="w-full h-full object-cover">
+          @else
+            {{ $isGirl ? '👧🏼' : '👦🏽' }}
+          @endif
         </div>
-        <h2 class="font-extrabold text-base md:text-lg text-[#1F2937]">Ayu</h2>
+        <h2 class="font-extrabold text-base md:text-lg text-[#1F2937]">{{ $child->name }}</h2>
       </div>
+      <!-- Bintang: belum ada aturan perhitungan -->
       <div class="bg-yellow-100/80 text-yellow-800 px-3 py-1.5 rounded-full text-xs md:text-sm font-extrabold flex items-center gap-1.5">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-yellow-500"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
-        12 Bintang
+        0 Bintang
       </div>
     </div>
 
-    <!-- SECTION DAFTAR CERITA -->
-    <div>
-      <div class="flex items-center gap-3 mb-5">
-        <h2 class="text-xl font-bold text-[#1F2937]">Daftar Cerita</h2>
-        <span class="bg-indigo-50 text-indigo-600 text-[11px] font-bold px-2.5 py-1 rounded-full">{{ $stories->count() }} Koleksi</span>
-      </div>
+      <!-- SECTION DAFTAR CERITA -->
+      <div>
+        <div class="flex items-center gap-3 mb-5">
+          <h2 class="text-xl font-bold text-[#1F2937]">Daftar Cerita</h2>
+          <span class="bg-indigo-50 text-indigo-600 text-[11px] font-bold px-2.5 py-1 rounded-full">
+            {{ $stories->count() }} Koleksi
+          </span>
+        </div>
 
-      <!-- GRID CERITA: DATA DIAMBIL DARI DATABASE -->
-      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
-        @forelse ($stories as $story)
-          <div class="bg-white border border-gray-100 rounded-[1.5rem] p-3 shadow-sm flex flex-col h-full">
-            <div class="w-full aspect-[4/3] bg-gray-200 rounded-2xl mb-3 flex items-center justify-center overflow-hidden">
-              @if ($story->cover_image)
-                <img
-                  src="{{ asset('storage/' . $story->cover_image) }}"
-                  alt="Cover {{ $story->title }}"
-                  class="w-full h-full object-cover"
-                  loading="lazy"
-                >
-              @else
-                <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">
-                  Cover belum tersedia
-                </div>
-              @endif
+        <!-- GRID CERITA DINAMIS DARI DATABASE -->
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5">
+          @forelse ($stories as $story)
+            <div class="bg-white border border-gray-100 rounded-[1.5rem] p-3 shadow-sm flex flex-col h-full">
+              <div class="w-full aspect-[4/3] bg-gray-200 rounded-2xl mb-3 flex items-center justify-center overflow-hidden">
+                @if ($story->cover_image)
+                  <div
+                    class="w-full h-full bg-cover bg-center"
+                    style="background-image: url('{{ asset('storage/' . $story->cover_image) }}');"
+                  ></div>
+                @else
+                  <div class="w-full h-full flex items-center justify-center text-slate-400 text-xs font-medium">
+                    Belum ada gambar
+                  </div>
+                @endif
+              </div>
+
+              <h3 class="font-extrabold text-[13px] md:text-sm text-[#1F2937] leading-tight mb-1">
+                {{ $story->title }}
+              </h3>
+
+              <p class="text-[10px] md:text-[11px] text-slate-500 leading-relaxed mb-3 line-clamp-2">
+                {{ $story->description }}
+              </p>
+
+              @include('user.partials.story_progress', [
+                  'p' => $storyProgress->get($story->story_id, $noProgress)
+              ])
+
+              <a
+                href="{{ url('/halaman-baca') . '?cerita=' . urlencode($story->story_id) }}"
+                class="mt-auto w-full bg-[#10B981] text-white font-bold py-2.5 rounded-xl text-[11px] md:text-xs flex items-center justify-center gap-1.5 hover:bg-[#059669] transition cursor-pointer"
+              >
+                Mulai Baca
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0118 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+              </a>
             </div>
-
-            <h3 class="font-extrabold text-[13px] md:text-sm text-[#1F2937] leading-tight mb-1">
-              {{ $story->title }}
-            </h3>
-            <p class="text-[10px] md:text-[11px] text-slate-500 leading-relaxed mb-3 line-clamp-2">
-              {{ $story->description }}
-            </p>
-
-            <!-- Progres anak belum dihubungkan pada tahap Content Management -->
-            <div class="mb-4 space-y-1.5">
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="flex items-center gap-1 text-slate-500 font-medium">Refleksi</span>
-                <span class="text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded">Belum tersedia</span>
-              </div>
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="flex items-center gap-1 text-slate-500 font-medium">Misi</span>
-                <span class="text-slate-500 font-bold bg-slate-100 px-1.5 py-0.5 rounded">Belum tersedia</span>
-              </div>
-              <p class="text-[9px] md:text-[10px] text-slate-400 mt-2 border-t border-gray-50 pt-2">
-                Progres akan tersedia setelah aktivitas membaca terintegrasi.
+          @empty
+            <div class="col-span-full bg-white border border-gray-100 rounded-[1.5rem] p-8 text-center shadow-sm">
+              <p class="font-bold text-[#1F2937] mb-1">Belum ada cerita tersedia</p>
+              <p class="text-sm text-slate-500">
+                Cerita akan muncul di sini setelah Admin menerbitkannya.
               </p>
             </div>
+          @endforelse
+        </div>
+      </div>
 
-            <a
-              href="{{ url('/halaman-baca') }}?story_id={{ urlencode($story->story_id) }}"
-              class="mt-auto w-full bg-[#10B981] text-white font-bold py-2.5 rounded-xl text-[11px] md:text-xs flex items-center justify-center gap-1.5 hover:bg-[#059669] transition cursor-pointer"
-            >
-              Mulai Baca
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
-            </a>
-          </div>
-        @empty
-          <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white border border-dashed border-gray-200 rounded-[1.5rem] p-8 text-center">
-            <p class="font-bold text-slate-600 text-sm">Belum ada cerita yang dipublikasikan.</p>
-            <p class="text-slate-400 text-xs mt-1">Cerita akan muncul di sini setelah admin mengubah statusnya menjadi Published.</p>
-          </div>
-        @endforelse
-      </div>
-      </div>
-    </div>
   </main>
 
 <!-- ================= FOOTER UTAMA (KONSISTEN) ================= -->
@@ -246,7 +246,7 @@
           Batal
         </button>
         <!-- Tombol Ya, Keluar -->
-        <button onclick="window.location.replace('{{ url('/login') }}')" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
+        <button onclick="document.getElementById('logoutForm').submit()" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
           Ya, Keluar
         </button>
       </div>
@@ -254,5 +254,7 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
+  <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
 </body>
 </html>

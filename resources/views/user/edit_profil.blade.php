@@ -68,12 +68,16 @@
       <!-- Area Ubah Foto -->
       <div class="flex flex-col items-center justify-center mb-8">
         <!-- Input file tersembunyi untuk membuka penyimpanan lokal -->
-        <input type="file" id="inputFotoProfil" name="foto_profil" accept="image/jpeg, image/png" class="hidden">
+        <input type="file" id="inputFotoProfil" name="foto_profil" form="formEditProfil" accept="image/jpeg, image/png" class="hidden">
 
         <div onclick="document.getElementById('inputFotoProfil').click()" class="relative mb-4 cursor-pointer hover:opacity-90 transition group" title="Klik untuk memilih foto">
           <div class="w-24 h-24 sm:w-28 sm:h-28 bg-emerald-50 rounded-[1.5rem] flex items-center justify-center border-2 border-emerald-100 overflow-hidden">
-            <img id="previewFotoProfil" src="" alt="Foto Profil" class="hidden w-full h-full object-cover">
-            <svg id="defaultIconProfil" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 text-[#10B981]">
+            @if(auth()->user()->profile_picture)
+              <img id="previewFotoProfil" src="{{ asset('storage/' . auth()->user()->profile_picture) }}" alt="Foto Profil" class="w-full h-full object-cover">
+            @else
+              <img id="previewFotoProfil" src="" alt="Foto Profil" class="hidden w-full h-full object-cover">
+            @endif
+            <svg id="defaultIconProfil" @if(auth()->user()->profile_picture) style="display:none" @endif xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-12 h-12 text-[#10B981]">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
             </svg>
           </div>
@@ -92,15 +96,32 @@
       </div>
 
       <!-- FORM PENGISIAN -->
-      <form id="formEditProfil" class="flex flex-col gap-6">
+      <form id="formEditProfil" action="{{ route('parent.profile.update') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
         @csrf
+        @method('PUT')
+
+        @if(session('status'))
+          <div class="rounded-xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-sm font-semibold text-emerald-700">
+            {{ session('status') }}
+          </div>
+        @endif
+        @if($errors->any())
+          <div class="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">
+            <p class="font-bold mb-1">Periksa kembali data yang dimasukkan:</p>
+            <ul class="list-disc pl-5 space-y-1">
+              @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+              @endforeach
+            </ul>
+          </div>
+        @endif
 
         <!-- Input Nama Lengkap -->
         <div>
           <label class="block text-sm font-bold text-[#1F2937] mb-2">
             Nama Lengkap Orang Tua <span class="text-red-500">*</span>
           </label>
-          <input type="text" name="nama_lengkap" value="Satya Devi" required class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm">
+          <input type="text" name="nama_lengkap" value="{{ old('nama_lengkap', auth()->user()->name) }}" required class="w-full bg-white border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm">
         </div>
 
         <!-- Input Email -->
@@ -114,7 +135,7 @@
               Terverifikasi
             </span>
           </div>
-          <input type="email" name="email" value="satyadevi@gmail.com" required class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-600 font-medium focus:outline-none transition shadow-sm" readonly>
+          <input type="email" name="email" value="{{ auth()->user()->email }}" required class="w-full bg-[#F8FAFC] border border-gray-200 rounded-xl px-4 py-3.5 text-sm text-slate-600 font-medium focus:outline-none transition shadow-sm" readonly>
           <p class="text-xs text-slate-400 mt-2">Digunakan untuk menerima notifikasi laporan capaian anak.</p>
         </div>
 
@@ -128,7 +149,7 @@
                <span class="text-[10px] font-extrabold text-slate-500 mr-1.5">ID</span>
                <span class="text-sm font-bold text-slate-700">+62</span>
             </div>
-            <input type="tel" name="no_telepon" value="812-3456-7890" class="flex-1 w-full bg-white px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none placeholder:text-slate-400">
+            <input type="tel" name="no_telepon" value="{{ old('no_telepon', auth()->user()->no_tlp && str_starts_with(auth()->user()->no_tlp, '62') ? substr(auth()->user()->no_tlp, 2) : auth()->user()->no_tlp) }}" class="flex-1 w-full bg-white px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none placeholder:text-slate-400">
           </div>
           <p class="text-xs text-slate-400 mt-2">Untuk ringkasan kebiasaan harian via WhatsApp.</p>
         </div>
@@ -177,7 +198,7 @@
             Batal
           </button>
 
-          <button id="btnYaSimpan" type="button" onclick="window.location.href='{{ url('/profil-orangtua') }}'" class="flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer">
+          <button id="btnYaSimpan" type="button" onclick="submitEditProfil()" class="flex-1 inline-flex justify-center items-center gap-2 rounded-2xl bg-[#10B981] px-4 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-[#059669] transition cursor-pointer">
             Ya, Simpan
           </button>
         </div>
@@ -257,6 +278,10 @@
     </div>
   </div>
 
+  <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">
+    @csrf
+  </form>
+
   <!-- ================= POPUP KONFIRMASI KELUAR ================= -->
   <div id="logoutModal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <!-- Latar Belakang Gelap -->
@@ -281,7 +306,7 @@
           Batal
         </button>
         <!-- Tombol Ya, Keluar -->
-        <button onclick="window.location.replace('{{ url('/login') }}')" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
+        <button type="button" onclick="document.getElementById('logoutForm').requestSubmit()" class="flex-1 bg-red-500 text-white font-extrabold py-3.5 rounded-2xl hover:bg-red-600 transition shadow-sm shadow-red-200 cursor-pointer">
           Ya, Keluar
         </button>
       </div>
@@ -297,10 +322,10 @@
       const previewImg = document.getElementById('previewFotoProfil');
       const defaultIcon = document.getElementById('defaultIconProfil');
 
+
       errorText.classList.add('hidden');
       if (!file) return;
 
-      // Validasi format JPG/PNG
       const allowedTypes = ['image/jpeg', 'image/png'];
       if (!allowedTypes.includes(file.type)) {
         errorText.textContent = 'Format file harus JPG atau PNG.';
@@ -309,7 +334,6 @@
         return;
       }
 
-      // Validasi ukuran maksimal 2MB
       if (file.size > 2 * 1024 * 1024) {
         errorText.textContent = 'Ukuran foto maksimal 2MB.';
         errorText.classList.remove('hidden');
@@ -317,7 +341,6 @@
         return;
       }
 
-      // Tampilkan pratinjau foto di kotak avatar
       const reader = new FileReader();
       reader.onload = function(event) {
         previewImg.src = event.target.result;
@@ -327,18 +350,27 @@
       reader.readAsDataURL(file);
     });
 
-    // Modal Konfirmasi Simpan
+    let editProfileConfirmed = false;
+
     document.getElementById('formEditProfil').addEventListener('submit', function(e) {
-      e.preventDefault();
-      toggleSaveModal(true);
+      if (!editProfileConfirmed) {
+        e.preventDefault();
+        toggleSaveModal(true);
+      }
     });
+
+    function submitEditProfil() {
+      editProfileConfirmed = true;
+      toggleSaveModal(false);
+      document.getElementById('formEditProfil').requestSubmit();
+    }
 
     function toggleSaveModal(show) {
       const modal = document.getElementById('saveModal');
       const backdrop = document.getElementById('saveBackdrop');
       const box = document.getElementById('saveModalBox');
 
-      if(show) {
+      if (show) {
         modal.classList.remove('hidden');
         void modal.offsetWidth;
         backdrop.classList.remove('opacity-0');
