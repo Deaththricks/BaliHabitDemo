@@ -115,13 +115,20 @@
               </div>
               <span class="text-[11px] font-bold text-[#1F2937]">Simpan Sandi</span>
             </label>
-            <a href="{{ url('/lupa-sandi') }}" class="text-[11px] font-bold text-[#10B981] hover:underline">Lupa Sandi?</a>
+            {{-- Sends a code to the account of the email typed above (D-61) --}}
+            <button type="button" id="lupaSandiBtn" class="text-[11px] font-bold text-[#10B981] hover:underline cursor-pointer">Lupa Sandi?</button>
           </div>
 
           <!-- Tombol Masuk -->
           <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer">
             Masuk
           </button>
+        </form>
+
+        {{-- "Lupa Sandi?" (D-61): only the typed email is sent, never the password box --}}
+        <form id="lupaSandiForm" action="{{ route('password.otp.send') }}" method="POST" class="hidden">
+          @csrf
+          <input type="hidden" name="email" id="lupaSandiEmail">
         </form>
 
         <!-- Divider -->
@@ -160,9 +167,9 @@
         </p>
         <p class="text-[10px] text-slate-500 mb-3">Misi Kebaikan & Karakter Baik <span class="mx-1">•</span> Pulau Dewata</p>
         <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-[#10B981] font-semibold">
-          <a href="#" class="hover:underline">Kebijakan Privasi</a>
+          <a href="{{ route('privacy') }}" class="hover:underline">Kebijakan Privasi</a>
           <span class="text-slate-300">•</span>
-          <a href="#" class="hover:underline">Ketentuan Layanan</a>
+          <a href="{{ route('terms') }}" class="hover:underline">Ketentuan Layanan</a>
         </div>
         <div class="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[10px] text-[#10B981] font-semibold mt-1">
           <a href="{{ url('/halaman-bantuan') }}" class="hover:underline">Bantuan Ayah & Bunda</a>
@@ -178,7 +185,14 @@
   <script>
     // --- 1. LOGIKA MENCEGAH HISTORY LOOP (TRUE ORIGIN) ---
     window.addEventListener('DOMContentLoaded', () => {
-      const halamanAsal = document.referrer;
+      // Only our own site's previous page counts; another website's address is ignored (D-53).
+      const halamanAsal = (() => {
+        try {
+          return document.referrer && new URL(document.referrer).origin === window.location.origin ? document.referrer : '';
+        } catch (e) {
+          return '';
+        }
+      })();
 
       // Daftar rute internal user & auth yang TIDAK BOLEH disimpan sebagai halaman kembali
       const halamanTerlarang = [
@@ -275,6 +289,31 @@
       if (isValid) {
       HTMLFormElement.prototype.submit.call(this);
       }
+    });
+
+    // --- 3. LUPA SANDI (D-61): kode OTP dikirim ke email akun yang diketik di atas ---
+    document.getElementById('lupaSandiBtn').addEventListener('click', function () {
+      document.querySelectorAll('.error-msg').forEach(function(el) {
+        el.classList.add('hidden');
+      });
+
+      const emailInput = document.getElementById('email');
+      const email = emailInput.value.trim();
+      const errEmail = document.getElementById('err-email');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (email === "" || !emailRegex.test(email)) {
+        errEmail.innerText = email === ""
+          ? "Isi email akun Anda dulu, lalu tekan Lupa Sandi?"
+          : "Format email tidak valid.";
+        errEmail.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+
+      this.disabled = true; // no double send
+      document.getElementById('lupaSandiEmail').value = email;
+      document.getElementById('lupaSandiForm').submit();
     });
   </script>
 

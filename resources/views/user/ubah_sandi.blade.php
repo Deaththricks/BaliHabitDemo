@@ -101,7 +101,8 @@
           </div>
           <p id="err-current" class="error-msg {{ $errors->has('current_password') ? '' : 'hidden' }} text-red-500 text-[11px] mt-1.5 font-medium">{{ $errors->first('current_password') }}</p>
           <div class="text-right mt-2">
-            <a href="{{ url('/lupa-sandi') }}" class="text-xs sm:text-[13px] font-bold text-[#10B981] hover:underline">Lupa kata sandi saat ini?</a>
+            {{-- Sends a code to this account's email at once, nothing typed (D-61) --}}
+            <button type="submit" form="lupaSandiForm" class="text-xs sm:text-[13px] font-bold text-[#10B981] hover:underline cursor-pointer">Lupa kata sandi saat ini?</button>
           </div>
         </div>
 
@@ -243,9 +244,9 @@
       </p>
 
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-        <a href="#" class="hover:underline transition">Kebijakan Privasi</a>
+        <a href="{{ route('privacy') }}" class="hover:underline transition">Kebijakan Privasi</a>
         <span class="text-slate-300">•</span>
-        <a href="#" class="hover:underline transition">Ketentuan Layanan</a>
+        <a href="{{ route('terms') }}" class="hover:underline transition">Ketentuan Layanan</a>
       </div>
 
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
@@ -306,5 +307,7 @@
   <script src="{{ asset('assets/js/ubah_sandi.js') }}"></script>
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
   <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
+  <!-- Form "Lupa kata sandi saat ini?" (D-61): kode OTP ke email akun ini -->
+  <form id="lupaSandiForm" action="{{ route('password.otp.send') }}" method="POST" class="hidden">@csrf</form>
 </body>
 </html>

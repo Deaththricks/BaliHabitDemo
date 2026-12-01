@@ -11,10 +11,14 @@ use Illuminate\Support\Facades\Storage;
  *
  *   php artisan db:seed --class=RemoveDemoDataSeeder
  *
- * Only demo rows are removed: parents with an email ending in @demo.balihabit.test
- * (and their children + activity), the 4 demo stories with their missions,
- * reflections, pages and cover files, and the 4 demo badges. Real accounts and
- * data are not touched.
+ * Removes parents with an email ending in @demo.balihabit.test (and their children
+ * + activity), the 4 demo stories with their missions, reflections, pages and cover
+ * files, and every badge named like the 4 old demo badges. Real accounts are kept.
+ *
+ * ⚠ OLD (D-60): everyone's reads, tries and badges on those stories and badges are
+ * deleted too, real kids' included, and so is an admin-made badge with one of those
+ * names (like "Pahlawan Kebaikan"). To remove only the demo families, use
+ * RemoveDemoFamiliesSeeder.
  */
 class RemoveDemoDataSeeder extends Seeder
 {

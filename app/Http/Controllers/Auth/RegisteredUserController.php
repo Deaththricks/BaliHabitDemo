@@ -16,10 +16,14 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
+            // "Ayah" or "Ibu": for the dashboard greeting (D-59)
+            'gender' => ['required', 'in:male,female'],
         ], [
             'email.unique' => 'Email sudah terdaftar. Gunakan email lain atau masuk ke akun Anda.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'password.min' => 'Kata sandi minimal terdiri dari 8 karakter.',
+            'gender.required' => 'Pilih Ayah atau Ibu.',
+            'gender.in' => 'Pilih Ayah atau Ibu.',
         ]);
 
         // Username dibuat oleh Backend karena form GitHub tidak meminta username.
@@ -39,6 +43,7 @@ class RegisteredUserController extends Controller
             'username' => $username,
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'gender' => $validated['gender'],
             // Dua informasi ini tetap tersedia pada schema, tetapi sementara opsional.
             'no_tlp' => null,
             'kota' => null,

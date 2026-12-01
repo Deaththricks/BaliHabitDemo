@@ -74,6 +74,32 @@
             @enderror
           </div>
 
+          <!-- Ayah atau Ibu: for the dashboard greeting "Halo Ayah!" / "Halo Ibu!" (D-59) -->
+          <div class="mb-3">
+            <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Saya adalah</label>
+            <div class="flex gap-2.5">
+              @foreach (['male' => 'Ayah', 'female' => 'Ibu'] as $value => $label)
+                <label class="flex-1 relative cursor-pointer group">
+                  <input type="radio" name="gender" value="{{ $value }}" class="peer sr-only" @checked(old('gender') === $value)>
+                  <div class="border border-gray-200 bg-white rounded-xl p-2.5 flex items-center justify-center gap-2 transition hover:bg-gray-50 shadow-sm peer-checked:border-[#10B981] peer-checked:bg-emerald-50 peer-checked:[&_.bulatan]:border-[#10B981] peer-checked:[&_.bulatan]:bg-[#10B981] peer-checked:[&_svg]:block peer-checked:[&_span]:text-[#10B981]">
+                    <div class="bulatan w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center transition-all bg-white">
+                      <svg class="w-2.5 h-2.5 text-white hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      </svg>
+                    </div>
+                    <span class="text-xs md:text-sm font-semibold text-slate-700 transition-colors">{{ $label }}</span>
+                  </div>
+                </label>
+              @endforeach
+            </div>
+            <p id="err-gender" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
+            @error('gender')
+              <p class="text-red-500 text-[10px] mt-1 font-medium">
+                  {{ $message }}
+              </p>
+            @enderror
+          </div>
+
           <div class="mb-3">
             <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Email</label>
             <div class="flex items-center bg-[#F6F5F2] rounded-xl px-3.5 py-2.5 border border-transparent focus-within:border-[#10B981] focus-within:bg-white transition">
@@ -167,8 +193,8 @@
       <div class="mt-8 text-center max-w-xs mx-auto md:hidden">
         <p class="text-[11px] text-slate-400 leading-relaxed">
           Dengan mendaftar, Anda menyetujui
-          <a href="#" class="text-[#10B981] font-semibold">Syarat Ketentuan</a> &
-          <a href="#" class="text-[#10B981] font-semibold">Privasi</a>.
+          <a href="{{ route('terms') }}" class="text-[#10B981] font-semibold">Syarat Ketentuan</a> &
+          <a href="{{ route('privacy') }}" class="text-[#10B981] font-semibold">Privasi</a>.
         </p>
       </div>
 
@@ -179,7 +205,14 @@
   <script>
     // --- 1. LOGIKA MENCEGAH HISTORY LOOP (TRUE ORIGIN) ---
     window.addEventListener('DOMContentLoaded', () => {
-      const halamanAsal = document.referrer;
+      // Only our own site's previous page counts; another website's address is ignored (D-53).
+      const halamanAsal = (() => {
+        try {
+          return document.referrer && new URL(document.referrer).origin === window.location.origin ? document.referrer : '';
+        } catch (e) {
+          return '';
+        }
+      })();
 
       // Jika user datang BUKAN dari halaman login/registrasi/lupa sandi, simpan URL-nya
       if (halamanAsal && !halamanAsal.includes('/login') && !halamanAsal.includes('/registrasi') && !halamanAsal.includes('/lupa-sandi')) {
@@ -243,6 +276,13 @@
       if (nama === "") {
         document.getElementById('err-nama').innerText = "Nama lengkap tidak boleh kosong.";
         document.getElementById('err-nama').classList.remove('hidden');
+        isValid = false;
+      }
+
+      // 1b. Ayah atau Ibu (D-59)
+      if (!document.querySelector('input[name="gender"]:checked')) {
+        document.getElementById('err-gender').innerText = "Pilih Ayah atau Ibu.";
+        document.getElementById('err-gender').classList.remove('hidden');
         isValid = false;
       }
 

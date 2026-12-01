@@ -291,6 +291,22 @@
               <p class="text-[13px] text-slate-400 mt-1 font-medium">Biarkan kosong jika tidak ingin mengubah kata sandi saat ini.</p>
             </div>
 
+            <!-- Kata Sandi Saat Ini: wajib jika kata sandi baru diisi (D-53) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="flex flex-col gap-2">
+              <label class="text-[13px] font-bold text-[#1E293B]">Kata Sandi Saat Ini</label>
+              <input
+                  type="password"
+                  name="current_password"
+                  form="adminProfileForm"
+                  placeholder="Wajib diisi jika mengganti kata sandi"
+                  autocomplete="current-password"
+                  class="w-full border {{ $errors->has('current_password') ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200' }} rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white transition"
+              >
+              <p class="text-xs text-red-500 font-medium {{ $errors->has('current_password') ? '' : 'hidden' }}">{{ $errors->first('current_password') }}</p>
+            </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
               <!-- Kata Sandi Baru -->
               <div class="flex flex-col gap-2">
@@ -299,7 +315,7 @@
                     type="password"
                     name="password"
                     form="adminProfileForm"
-                    placeholder="Minimal 8 karakter"
+                    placeholder="Minimal 12 karakter"
                     autocomplete="new-password"
                     class="w-full border {{ $errors->has('password') ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200' }} rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white transition"
                 >

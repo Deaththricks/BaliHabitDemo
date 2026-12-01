@@ -53,7 +53,8 @@
 
     <!-- HEADER SAPAAN -->
     <header class="mb-8 md:mb-10">
-      <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-2 tracking-tight">Halo, Ayah/Ibu!</h1>
+      {{-- "Halo Ayah!" / "Halo Ibu!" from users.gender (D-59); accounts without it keep "Halo Ayah/Ibu!" --}}
+      <h1 class="text-3xl md:text-4xl font-extrabold text-[#1F2937] mb-2 tracking-tight">{{ match (auth()->user()->gender) { 'male' => 'Halo Ayah!', 'female' => 'Halo Ibu!', default => 'Halo Ayah/Ibu!' } }}</h1>
       <p class="text-slate-500 text-sm md:text-base">Mari dampingi perjalanan kebiasaan baik anak.</p>
     </header>
 
@@ -182,9 +183,9 @@
 
       <!-- Baris 2: Tautan Menu (Baris Pertama) -->
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-        <a href="#" class="hover:underline transition">Kebijakan Privasi</a>
+        <a href="{{ route('privacy') }}" class="hover:underline transition">Kebijakan Privasi</a>
         <span class="text-slate-300">•</span>
-        <a href="#" class="hover:underline transition">Ketentuan Layanan</a>
+        <a href="{{ route('terms') }}" class="hover:underline transition">Ketentuan Layanan</a>
       </div>
 
       <!-- Baris 3: Tautan Menu (Baris Kedua) -->

@@ -60,26 +60,26 @@
         <!-- FAQ Item 1 -->
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition">
           <button onclick="toggleFaq(1)" class="w-full flex items-center justify-between p-5 text-left font-bold text-sm sm:text-base text-[#1F2937] hover:text-[#10B981] transition cursor-pointer">
-            <span>Bagaimana cara memantau progress misi harian anak?</span>
+            <span>Bagaimana cara memantau progress belajar anak?</span>
             <svg id="faqIcon1" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400 transition-transform duration-200">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
           </button>
           <div id="faqContent1" class="hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-gray-50 pt-3">
-            Ayah & Bunda dapat masuk ke akun orang tua, lalu memilih menu <strong class="text-[#1F2937]">User Management</strong> atau dashboard utama. Di sana, grafik pencapaian, riwayat misi kebaikan, serta lencana yang dikumpulkan anak akan tampil secara *real-time*.
+            Buka menu <strong class="text-[#1F2937]">Profil Anak</strong>, lalu tekan <strong class="text-[#1F2937]">Lihat Progress</strong> pada kartu anak. Di halaman <strong class="text-[#1F2937]">Progress Anak</strong>, Ayah & Bunda dapat melihat jumlah cerita yang selesai dibaca, misi yang selesai, total bintang, dan lencana yang sudah diperoleh, untuk hari ini, minggu ini, atau keseluruhan. Aktivitas terbaru anak juga tampil di <strong class="text-[#1F2937]">Beranda Orang Tua</strong>.
           </div>
         </div>
 
         <!-- FAQ Item 2 -->
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden transition">
           <button onclick="toggleFaq(2)" class="w-full flex items-center justify-between p-5 text-left font-bold text-sm sm:text-base text-[#1F2937] hover:text-[#10B981] transition cursor-pointer">
-            <span>Apa yang harus dilakukan jika anak lupa kata sandi akun mereka?</span>
+            <span>Apakah anak perlu akun dan kata sandi sendiri?</span>
             <svg id="faqIcon2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 text-slate-400 transition-transform duration-200">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
             </svg>
           </button>
           <div id="faqContent2" class="hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-gray-50 pt-3">
-            Orang tua dapat membantu mengatur ulang kata sandi melalui menu pengaturan akun di panel orang tua, atau menggunakan fitur <strong class="text-[#1F2937]">Lupa Kata Sandi</strong> pada halaman masuk menggunakan email terdaftar.
+            Tidak perlu. Anak belajar bersama melalui akun Ayah & Bunda, jadi anak tidak memiliki kata sandi sendiri. Tambahkan profil anak di menu <strong class="text-[#1F2937]">Profil Anak</strong> &rarr; <strong class="text-[#1F2937]">+ Tambah Anak</strong>, lalu tekan <strong class="text-[#1F2937]">Belajar Bersama</strong> untuk mulai. Jika Ayah & Bunda lupa kata sandi akun, ketik email akun di halaman Masuk lalu tekan <strong class="text-[#1F2937]">Lupa Sandi?</strong>, atau tekan <strong class="text-[#1F2937]">Lupa kata sandi saat ini?</strong> di halaman Ubah Sandi. Kode OTP akan dikirim ke email akun untuk membuat kata sandi baru. Jika tetap bermasalah, kirim pesan melalui formulir di bawah dengan kategori <strong class="text-[#1F2937]">Masalah Akun &amp; Masuk / Login</strong>.
           </div>
         </div>
 
@@ -92,7 +92,7 @@
             </svg>
           </button>
           <div id="faqContent3" class="hidden px-5 pb-5 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-gray-50 pt-3">
-            Lencana dan poin kebaikan akan otomatis bertambah setelah anak menyelesaikan misi harian yang telah diverifikasi oleh sistem atau divalidasi langsung oleh orang tua melalui modul refleksi kebiasaan.
+            Anak mendapat <strong class="text-[#1F2937]">2 bintang</strong> untuk setiap misi yang ditandai <strong class="text-[#1F2937]">Sudah!</strong>. Untuk setiap cerita, hanya percobaan terbaik yang dihitung: mengulang dengan hasil lebih baik menambah selisihnya, sedangkan hasil yang lebih rendah tidak mengurangi bintang. <strong class="text-[#1F2937]">Lencana</strong> diberikan otomatis begitu total bintang anak mencapai jumlah minimal lencana tersebut, lalu tampil di Progress Anak dan Rekap Cerita. Jawaban refleksi disimpan agar Ayah & Bunda bisa melihatnya, tetapi tidak menambah bintang.
           </div>
         </div>
 
@@ -113,7 +113,7 @@
     </section>
 
     <!-- ================= BAGIAN 2: FORMULIR TULIS PERTANYAAN SENDIRI ================= -->
-    <section class="bg-white rounded-[2rem] border border-gray-100 shadow-md p-6 sm:p-10 relative overflow-hidden">
+    <section id="formBantuan" class="bg-white rounded-[2rem] border border-gray-100 shadow-md p-6 sm:p-10 relative overflow-hidden">
       <div class="absolute -top-10 -right-10 w-32 h-32 bg-emerald-50 rounded-full pointer-events-none blur-xl"></div>
       
       <div class="max-w-xl mb-6">
@@ -123,51 +123,57 @@
         </p>
       </div>
 
-      <form id="helpForm" class="space-y-4">
+      {{-- Sent to HelpMessageController@store and saved in help_messages (D-50, D-51).
+           Errors show as red text under the field; typed text is kept. --}}
+      @if (session('help_sent'))
+        <div id="successAlert" class="mb-5 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold text-center" role="status">
+          ✨ Terima kasih! Pesan Ayah & Bunda sudah kami terima. Tim BaliHabit akan membalas melalui email yang Ayah & Bunda tulis.
+        </div>
+      @endif
+
+      <form id="helpForm" action="{{ route('help.store') }}" method="POST" novalidate class="space-y-4">
         @csrf
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Nama Lengkap -->
+          <!-- Nama Lengkap (diisi dari akun, boleh diubah) -->
           <div>
-            <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Nama Ayah / Bunda</label>
-            <input type="text" id="parentName" name="nama" required placeholder="Contoh: Ibu Lestari" class="w-full bg-[#F6F5F2] border border-transparent rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <label for="parentName" class="block text-[11px] font-bold text-[#1F2937] mb-1">Nama Ayah / Bunda</label>
+            <input type="text" id="parentName" name="nama" value="{{ old('nama', auth()->user()->name) }}" maxlength="100" placeholder="Contoh: Ibu Lestari" class="w-full {{ $errors->has('nama') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <p id="err-nama" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('nama') ? '' : 'hidden' }}">{{ $errors->first('nama') }}</p>
           </div>
-          <!-- Email Kontak -->
+          <!-- Email Kontak (diisi dari akun, boleh diubah) -->
           <div>
-            <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Email Aktif</label>
-            <input type="email" id="parentEmail" name="email" required placeholder="email@example.com" class="w-full bg-[#F6F5F2] border border-transparent rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <label for="parentEmail" class="block text-[11px] font-bold text-[#1F2937] mb-1">Email Aktif</label>
+            <input type="email" id="parentEmail" name="email" value="{{ old('email', auth()->user()->email) }}" maxlength="150" placeholder="email@example.com" class="w-full {{ $errors->has('email') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition placeholder:text-slate-400">
+            <p id="err-email" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('email') ? '' : 'hidden' }}">{{ $errors->first('email') }}</p>
           </div>
         </div>
 
         <!-- Kategori Kendala -->
         <div>
-          <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Kategori Kendala</label>
-          <select id="helpCategory" name="kategori" class="w-full bg-[#F6F5F2] border border-transparent rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition cursor-pointer text-slate-700">
-            <option value="Akun & Login">Masalah Akun & Masuk / Login</option>
-            <option value="Misi & Poin">Kendala Misi & Perhitungan Poin Anak</option>
-            <option value="Cerita & Fitur">Saran / Pertanyaan Terkait Cerita & Fitur</option>
-            <option value="Lainnya">Lainnya</option>
+          <label for="helpCategory" class="block text-[11px] font-bold text-[#1F2937] mb-1">Kategori Kendala</label>
+          <select id="helpCategory" name="kategori" class="w-full {{ $errors->has('kategori') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl px-4 py-3 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition cursor-pointer text-slate-700">
+            @foreach (\App\Http\Controllers\HelpMessageController::CATEGORIES as $value => $label)
+              <option value="{{ $value }}" @selected(old('kategori') === $value)>{{ $label }}</option>
+            @endforeach
           </select>
+          <p id="err-kategori" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('kategori') ? '' : 'hidden' }}">{{ $errors->first('kategori') }}</p>
         </div>
 
         <!-- Tulis Pesan / Pertanyaan Sendiri -->
         <div>
-          <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Tulis Pertanyaan / Pesan Anda</label>
-          <textarea id="parentMessage" name="pesan" rows="4" required placeholder="Jelaskan kendala atau pertanyaan yang Ayah & Bunda hadapi secara detail..." class="w-full bg-[#F6F5F2] border border-transparent rounded-xl p-4 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition resize-none placeholder:text-slate-400"></textarea>
+          <label for="parentMessage" class="block text-[11px] font-bold text-[#1F2937] mb-1">Tulis Pertanyaan / Pesan Anda</label>
+          <textarea id="parentMessage" name="pesan" rows="4" maxlength="{{ \App\Http\Controllers\HelpMessageController::MAX_MESSAGE_LENGTH }}" placeholder="Jelaskan kendala atau pertanyaan yang Ayah & Bunda hadapi secara detail..." class="w-full {{ $errors->has('pesan') ? 'bg-red-50 border-red-200' : 'bg-[#F6F5F2] border-transparent' }} border rounded-xl p-4 text-xs sm:text-sm focus:border-[#10B981] focus:bg-white outline-none transition resize-none placeholder:text-slate-400">{{ old('pesan') }}</textarea>
+          <p id="err-pesan" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('pesan') ? '' : 'hidden' }}">{{ $errors->first('pesan') }}</p>
         </div>
 
         <!-- Tombol Kirim -->
-        <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3.5 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer flex items-center justify-center gap-2">
+        <button type="submit" id="helpSubmit" class="w-full bg-[#10B981] text-white font-bold py-3.5 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
           </svg>
           Kirim Pesan Bantuan
         </button>
       </form>
-
-      <!-- Notifikasi Sukses Terkirim (Hidden Default) -->
-      <div id="successAlert" class="hidden mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-800 text-xs sm:text-sm font-semibold text-center animate-fade-in">
-        ✨ Terima kasih! Pesan Ayah & Bunda berhasil dikirim. Tim BaliHabit akan segera menghubungi melalui email.
-      </div>
     </section>
 
   </main>
@@ -183,15 +189,11 @@
       
       <!-- Baris 2: Tautan Menu (Baris Pertama) -->
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-        <a href="#" class="hover:underline transition">Kebijakan Privasi</a>
+        <a href="{{ route('privacy') }}" class="hover:underline transition">Kebijakan Privasi</a>
         <span class="text-slate-300">•</span>
-        <a href="#" class="hover:underline transition">Ketentuan Layanan</a>
+        <a href="{{ route('terms') }}" class="hover:underline transition">Ketentuan Layanan</a>
       </div>
 
-      <!-- Baris 3: Tautan Menu (Baris Kedua) -->
-      <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-        <a href="{{ url('/bantuan') }}" class="hover:underline transition">Bantuan Ayah & Bunda</a>
-      </div>
 
     </div>
   </footer>
@@ -212,42 +214,51 @@
       }
     }
 
-    // Simpan & Kirim Pesan Bantuan ke Notifikasi Admin
-    document.getElementById('helpForm').addEventListener('submit', function(e) {
-      e.preventDefault();
+    // Kirim Pesan Bantuan (D-51): the form goes to the server (help_messages).
+    // Before sending: red text under empty fields (no browser bubble); then the button
+    // is switched off so a double tap sends only one message. The server checks again.
+    (function () {
+      const form = document.getElementById('helpForm');
+      const button = document.getElementById('helpSubmit');
+      const checks = [
+        ['nama', 'Nama wajib diisi.'],
+        ['email', 'Email wajib diisi.'],
+        ['pesan', 'Pesan wajib diisi.'],
+      ];
 
-      // 1. Ambil nilai dari input form
-      const nama = document.getElementById('parentName').value.trim();
-      const email = document.getElementById('parentEmail').value.trim();
-      const kategori = document.getElementById('helpCategory').value;
-      const pesan = document.getElementById('parentMessage').value.trim();
+      function setError(name, message) {
+        const slot = document.getElementById('err-' + name);
+        if (!slot) return;
+        slot.textContent = message;
+        slot.classList.toggle('hidden', message === '');
+      }
 
-      // 2. Simpan ke localStorage untuk dibaca oleh lonceng notifikasi admin
-      const daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
-      const pesanBaru = {
-        id: Date.now(),
-        nama: nama,
-        email: email,
-        kategori: kategori,
-        pesan: pesan,
-        waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WITA',
-        dibaca: false
-      };
-      daftarPesan.unshift(pesanBaru);
-      localStorage.setItem('balihabit_help_messages', JSON.stringify(daftarPesan));
-      
-      // 3. Tampilkan alert sukses
-      const successAlert = document.getElementById('successAlert');
-      successAlert.classList.remove('hidden');
-      
-      // 4. Reset form
-      this.reset();
+      form.addEventListener('submit', function (event) {
+        let first = null;
+        checks.forEach(([name, message]) => {
+          const field = form.elements[name];
+          const empty = field.value.trim() === '';
+          setError(name, empty ? message : '');
+          if (empty && !first) first = field;
+        });
+        const email = form.elements['email'];
+        if (email.value.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+          setError('email', 'Format email tidak valid.');
+          first = first || email;
+        }
+        if (first) {
+          event.preventDefault();
+          first.focus();
+          return;
+        }
+        button.disabled = true;
+      });
 
-      // 5. Sembunyikan alert otomatis setelah 5 detik
-      setTimeout(() => {
-        successAlert.classList.add('hidden');
-      }, 5000);
-    });
+      // The red text goes away once the field is filled.
+      form.addEventListener('input', function (event) {
+        if (event.target.name && event.target.value.trim() !== '') setError(event.target.name, '');
+      });
+    })();
   </script>
 
 </body>

@@ -6,10 +6,16 @@
   <title>Pemulihan Kata Sandi - BaliHabit</title>
   <link href="{{ asset('assets/css/output.css') }}" rel="stylesheet">
 </head>
+{{--
+  Lupa Sandi Orang Tua (D-61), opened by PasswordOtpController after "Lupa Sandi?" sent a code.
+  $step: 2 = type the code, 3 = new password. The full email stays on the server;
+  $maskedEmail shows 2 letters, a random number of stars and the domain.
+--}}
 <body class="bg-[#F8F7F4] text-[#1F2937] min-h-screen flex items-center justify-center p-4 md:p-8 relative">
 
   <!-- ================= TOMBOL KEMBALI (KHUSUS MOBILE) ================= -->
-  <a href="{{ url('/login') }}" id="mobileBackBtn" class="md:hidden absolute top-6 left-4 flex items-center gap-2 text-slate-500 hover:text-[#10B981] transition font-semibold text-sm cursor-pointer bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100 z-50">
+  {{-- Back to where "Lupa Sandi?" was pressed: Masuk or Ubah Sandi --}}
+  <a href="{{ $backUrl }}" id="mobileBackBtn" class="md:hidden absolute top-6 left-4 flex items-center gap-2 text-slate-500 hover:text-[#10B981] transition font-semibold text-sm cursor-pointer bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100 z-50">
     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
       <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
     </svg>
@@ -18,7 +24,7 @@
 
   <!-- ================= CONTAINER UTAMA ================= -->
   <main class="w-full max-w-5xl flex flex-col md:flex-row bg-transparent md:bg-white rounded-none md:rounded-[2.5rem] shadow-none md:shadow-2xl overflow-hidden mt-16 md:mt-0 z-10 md:max-h-[92vh]">
-    
+
     <!-- ================= BAGIAN KIRI: ILUSTRASI (DESKTOP SAJA) ================= -->
     <div class="hidden md:flex w-1/2 bg-gradient-to-br from-[#10B981] to-[#059669] p-10 lg:p-14 flex-col justify-center relative">
       <div class="w-16 h-16 bg-white/10 backdrop-blur-md rounded-2xl flex items-center justify-center text-3xl mb-10 border border-white/20 shadow-inner">
@@ -30,11 +36,11 @@
       </p>
     </div>
 
-    <!-- ================= BAGIAN KANAN: KONTEN DINAMIS (STEP 1, 2, 3) ================= -->
+    <!-- ================= BAGIAN KANAN: KODE OTP / KATA SANDI BARU ================= -->
     <div class="w-full md:w-1/2 flex flex-col bg-white rounded-[2.5rem] md:rounded-none shadow-sm md:shadow-none p-6 md:p-8 lg:p-12 border border-gray-100 md:border-none md:overflow-y-auto custom-scrollbar">
-      
+
       <!-- ================= TOMBOL KEMBALI (KHUSUS DESKTOP) ================= -->
-      <a href="{{ url('/login') }}" id="desktopBackBtn" class="hidden md:flex items-center gap-2 text-slate-500 hover:text-[#10B981] transition font-semibold text-sm cursor-pointer mb-8 w-fit">
+      <a href="{{ $backUrl }}" id="desktopBackBtn" class="hidden md:flex items-center gap-2 text-slate-500 hover:text-[#10B981] transition font-semibold text-sm cursor-pointer mb-8 w-fit">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
         </svg>
@@ -43,7 +49,7 @@
 
       <!-- KOTAK TENGAH -->
       <div class="w-full max-w-sm mx-auto my-auto">
-        
+
         <!-- Logo Mobile -->
         <div class="md:hidden flex flex-col items-center justify-center mb-6">
           <div class="w-14 h-14 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-3 shadow-inner border border-emerald-100 overflow-hidden p-0.5">
@@ -54,42 +60,13 @@
           </h1>
         </div>
 
-        <!-- ================= STEP 1: INPUT EMAIL ================= -->
-        <div id="step1" class="block">
-          <div class="flex flex-col items-center justify-center mb-6 md:mb-8 text-center">
-            <div class="w-14 h-14 bg-orange-50 text-[#F97316] rounded-full flex items-center justify-center mx-auto mb-4 border border-orange-100">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 13.5v-1m0 0h-1m1 0h1m-1-2.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z" />
-              </svg>
-            </div>
-            <h2 class="text-2xl font-extrabold text-[#1F2937] tracking-tight mb-2">Lupa Kata Sandi</h2>
-            <p class="text-[13px] text-slate-500 font-medium px-2 leading-relaxed">
-              Masukkan email Anda, kami akan mengirimkan kode OTP untuk verifikasi
-            </p>
-          </div>
-          
-          <form id="emailForm" method="POST">
-            @csrf
-            <div class="mb-5">
-              <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Email</label>
-              <div class="flex items-center bg-[#F6F5F2] rounded-xl px-3.5 py-2.5 border border-transparent focus-within:border-[#10B981] focus-within:bg-white transition">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-                <input type="email" id="emailInput" name="email" placeholder="email@example.com" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 placeholder:text-slate-400">
-              </div>
-              <p id="err-email" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
-            </div>
+        @if (session('status'))
+          <p class="bg-emerald-50 border border-emerald-100 text-[#10B981] text-xs font-bold rounded-xl px-4 py-3 mb-4">{{ session('status') }}</p>
+        @endif
 
-            <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3.5 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer">
-              Kirim Kode OTP
-            </button>
-          </form>
-        </div>
-
-        <!-- ================= STEP 2: MASUKKAN KODE OTP ================= -->
-        <div id="step2" class="hidden flex-col">
+        @if ($step === 2)
+        <!-- ================= MASUKKAN KODE OTP ================= -->
+        <div id="step2" class="flex flex-col">
           <div class="flex flex-col items-center justify-center mb-6 text-center">
             <div class="w-14 h-14 bg-emerald-50 text-[#10B981] rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-100">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
@@ -98,39 +75,47 @@
             </div>
             <h2 class="text-2xl font-extrabold text-[#1F2937] tracking-tight mb-2">Verifikasi OTP</h2>
             <p class="text-[13px] text-slate-500 font-medium px-2 leading-relaxed">
-              Masukkan 6 digit kode yang telah dikirimkan ke <span id="sentEmailTarget" class="font-bold text-[#1F2937]"></span>
+              {{-- From Masuk the email was typed by hand, so the page never confirms that it has an account --}}
+              {{ $fromLogin ? 'Jika email ini terdaftar, kode OTP telah dikirim ke' : 'Kode OTP telah dikirim ke' }}
+              <span id="sentEmailTarget" class="font-bold text-[#1F2937]">{{ $maskedEmail }}</span>.
+              Masukkan 6 digit kodenya di bawah.
             </p>
           </div>
 
-          <form id="otpForm" method="POST">
+          <form id="otpForm" action="{{ route('password.otp.verify') }}" method="POST" novalidate>
             @csrf
+            {{-- the 6 boxes are joined into this field when the form is sent --}}
+            <input type="hidden" name="otp" id="otpValue">
             <!-- Kotak Input OTP -->
             <div class="flex justify-between gap-2 mb-6">
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
-              <input type="text" maxlength="1" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
+              @for ($i = 1; $i <= 6; $i++)
+                <input type="text" inputmode="numeric" @if ($i === 1) autocomplete="one-time-code" @else autocomplete="off" @endif aria-label="Angka ke-{{ $i }} kode OTP" class="otp-input w-12 h-12 text-center text-lg font-bold bg-[#F6F5F2] border border-transparent rounded-xl focus:border-[#10B981] focus:bg-white outline-none transition" />
+              @endfor
             </div>
-            <p id="err-otp" class="error-msg hidden text-red-500 text-[10px] text-center mb-4 font-medium"></p>
+            <p id="err-otp" class="error-msg {{ $errors->has('otp') ? '' : 'hidden' }} text-red-500 text-[10px] text-center mb-4 font-medium">{{ $errors->first('otp') }}</p>
 
             <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3.5 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer mb-4">
               Verifikasi Kode
             </button>
           </form>
 
-          <!-- Kirim Ulang OTP dengan Timer -->
+          <!-- Kirim Ulang OTP dengan Timer (the server also waits 60 seconds) -->
           <div class="text-center">
-            <p class="text-xs text-slate-500 mb-1">Tidak menerima kode?</p>
-            <button type="button" id="resendOtpBtn" disabled class="text-xs font-bold text-slate-400 cursor-not-allowed transition">
-              Kirim Ulang OTP (<span id="timerCountdown">60</span>s)
-            </button>
+            <p class="text-xs text-slate-500 mb-1">
+              Tidak menerima kode? Periksa folder spam{{ $fromLogin ? ', atau pastikan email yang Anda ketik di halaman Masuk sudah benar' : '' }}.
+            </p>
+            <form id="resendForm" action="{{ route('password.otp.send') }}" method="POST">
+              @csrf
+              <input type="hidden" name="resend" value="1">
+              <button type="submit" id="resendOtpBtn" data-wait="{{ $resendWait }}" class="text-xs font-bold text-[#10B981] hover:underline cursor-pointer transition">
+                Kirim Ulang OTP
+              </button>
+            </form>
           </div>
         </div>
-
-        <!-- ================= STEP 3: BUAT KATA SANDI BARU ================= -->
-        <div id="step3" class="hidden flex-col">
+        @else
+        <!-- ================= BUAT KATA SANDI BARU ================= -->
+        <div id="step3" class="flex flex-col">
           <div class="flex flex-col items-center justify-center mb-6 text-center">
             <div class="w-14 h-14 bg-emerald-50 text-[#10B981] rounded-full flex items-center justify-center mx-auto mb-4 border border-emerald-100">
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-7 h-7">
@@ -139,12 +124,13 @@
             </div>
             <h2 class="text-2xl font-extrabold text-[#1F2937] tracking-tight mb-2">Kata Sandi Baru</h2>
             <p class="text-[13px] text-slate-500 font-medium px-2 leading-relaxed">
-              Buat kata sandi baru yang kuat untuk akun BaliHabit Anda
+              Kode benar. Buat kata sandi baru yang kuat untuk akun BaliHabit Anda
             </p>
           </div>
 
-          <form id="newPasswordForm" method="POST">
+          <form id="newPasswordForm" action="{{ route('password.otp.reset') }}" method="POST" novalidate>
             @csrf
+            @method('PUT')
             <!-- Password Baru dengan Toggle Mata -->
             <div class="mb-4">
               <label class="block text-[11px] font-bold text-[#1F2937] mb-1">Kata Sandi Baru</label>
@@ -153,7 +139,7 @@
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
-                  <input type="password" id="newPass" name="password" placeholder="••••••••" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 tracking-widest placeholder:text-slate-400 pr-2">
+                  <input type="password" id="newPass" name="password" autocomplete="new-password" placeholder="••••••••" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 tracking-widest placeholder:text-slate-400 pr-2">
                 </div>
                 <button type="button" id="toggleNewPass" class="text-slate-400 hover:text-[#10B981] transition focus:outline-none flex-shrink-0 cursor-pointer">
                   <svg id="eyeIconNew" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -172,7 +158,7 @@
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400 flex-shrink-0">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                   </svg>
-                  <input type="password" id="confirmPass" name="password_confirmation" placeholder="••••••••" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 tracking-widest placeholder:text-slate-400 pr-2">
+                  <input type="password" id="confirmPass" name="password_confirmation" autocomplete="new-password" placeholder="••••••••" class="bg-transparent w-full outline-none text-xs md:text-sm text-[#1F2937] ml-2.5 tracking-widest placeholder:text-slate-400 pr-2">
                 </div>
                 <button type="button" id="toggleConfirmPass" class="text-slate-400 hover:text-[#10B981] transition focus:outline-none flex-shrink-0 cursor-pointer">
                   <svg id="eyeIconConfirm" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -181,7 +167,7 @@
                   </svg>
                 </button>
               </div>
-              <p id="err-pass" class="error-msg hidden text-red-500 text-[10px] mt-1 font-medium"></p>
+              <p id="err-pass" class="error-msg {{ $errors->has('password') ? '' : 'hidden' }} text-red-500 text-[10px] mt-1 font-medium">{{ $errors->first('password') }}</p>
             </div>
 
             <button type="submit" class="w-full bg-[#10B981] text-white font-bold py-3.5 rounded-xl hover:bg-[#059669] transition shadow-sm text-sm cursor-pointer">
@@ -189,6 +175,7 @@
             </button>
           </form>
         </div>
+        @endif
 
       </div>
 
@@ -199,9 +186,9 @@
             BaliHabit <span class="text-slate-300 font-normal mx-1.5">•</span> <span class="font-semibold text-slate-500">© 2026</span>
           </p>
           <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-            <a href="#" class="hover:underline transition">Kebijakan Privasi</a>
+            <a href="{{ route('privacy') }}" class="hover:underline transition">Kebijakan Privasi</a>
             <span class="text-slate-300">•</span>
-            <a href="#" class="hover:underline transition">Ketentuan Layanan</a>
+            <a href="{{ route('terms') }}" class="hover:underline transition">Ketentuan Layanan</a>
           </div>
           <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
             <a href="{{ url('/halaman-bantuan') }}" class="hover:underline transition">Bantuan Ayah & Bunda</a>

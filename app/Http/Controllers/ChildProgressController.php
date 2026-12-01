@@ -98,7 +98,14 @@ class ChildProgressController extends Controller
                 return $badge;
             });
 
-        return view('user.progress_anak', compact('child', 'summary', 'badges', 'totalStars'));
+        // Green dot on the photo (D-56): the kid finished something today (a read, a Misi
+        // try or a Refleksi try). Kids never log in, so it isn't "online".
+        $today = Carbon::today();
+        $activeToday = DB::table('story_progress')->where('child_id', $id)->where('updated_at', '>=', $today)->exists()
+            || DB::table('mission_attempts')->where('child_id', $id)->where('completed_at', '>=', $today)->exists()
+            || DB::table('reflection_attempts')->where('child_id', $id)->where('completed_at', '>=', $today)->exists();
+
+        return view('user.progress_anak', compact('child', 'summary', 'badges', 'totalStars', 'activeToday'));
     }
 
     public function learn(Request $request): View|RedirectResponse

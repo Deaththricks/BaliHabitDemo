@@ -153,18 +153,8 @@
             @enderror
           </div>
 
-          <!-- Ingat Sesi Saya & Lupa Sandi -->
-          <div class="flex items-center justify-between mt-1 mb-3">
-            <label class="flex items-center gap-2.5 cursor-pointer group">
-              <div class="relative flex items-center justify-center">
-                <input type="checkbox" id="remember" name="remember" class="peer sr-only" checked>
-                <div class="w-4 h-4 rounded-[5px] bg-white border border-slate-300 group-hover:border-[#10B981] peer-checked:bg-[#10B981] peer-checked:border-[#10B981] transition-all"></div>
-                <svg xmlns="http://www.w3.org/2000/svg" class="absolute w-3 h-3 text-white opacity-0 peer-checked:opacity-100 pointer-events-none transition-opacity" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                </svg>
-              </div>
-              <span class="text-[12.5px] font-medium text-slate-600">Ingat sesi saya</span>
-            </label>
+          <!-- Lupa Sandi (no "Ingat sesi saya" for admins, D-58) -->
+          <div class="flex items-center justify-end mt-1 mb-3">
             <a href="{{ url('/admin/lupa-sandi') }}" class="text-[12.5px] font-bold text-[#10B981] hover:text-[#059669] hover:underline transition">Lupa Sandi?</a>
           </div>
 
@@ -193,7 +183,14 @@
     (function () {
       const btnKembali = document.getElementById('btnKembaliDinamis');
       const textKembali = document.getElementById('textKembaliDinamis');
-      const referrer = document.referrer;
+      // Only our own site's previous page counts; another website's address is ignored (D-53).
+      const referrer = (() => {
+        try {
+          return document.referrer && new URL(document.referrer).origin === window.location.origin ? document.referrer : '';
+        } catch (e) {
+          return '';
+        }
+      })();
       const homeUrl = "{{ url('/') }}";
 
       // SEMUA halaman admin (/admin/...) tidak dijadikan tujuan "kembali": setelah logout,

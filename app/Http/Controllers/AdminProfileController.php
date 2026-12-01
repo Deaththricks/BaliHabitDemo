@@ -10,6 +10,9 @@ use Illuminate\Validation\Rule;
 
 class AdminProfileController extends Controller
 {
+    /** New admin passwords: at least 12 characters, like Johnny's admin command (D-53). */
+    private const MIN_PASSWORD_LENGTH = 12;
+
     public function update(Request $request): RedirectResponse
     {
         $user = $request->user();
@@ -61,10 +64,17 @@ class AdminProfileController extends Controller
                     ->ignore($user->user_id, 'user_id'),
             ],
 
+            // Changing the password needs the current one first (D-53).
+            'current_password' => [
+                'nullable',
+                'required_with:password',
+                'current_password',
+            ],
+
             'password' => [
                 'nullable',
                 'string',
-                'min:8',
+                'min:'.self::MIN_PASSWORD_LENGTH,
                 'confirmed',
             ],
 
@@ -81,7 +91,9 @@ class AdminProfileController extends Controller
             'no_tlp.required' => 'Nomor telepon WhatsApp wajib diisi.',
             'no_tlp.regex' => 'Nomor telepon tidak valid. Contoh: 0812-3456-7890.',
             'no_tlp.unique' => 'Nomor telepon sudah dipakai akun lain.',
-            'password.min' => 'Kata sandi baru minimal 8 karakter.',
+            'current_password.required_with' => 'Masukkan kata sandi saat ini untuk mengganti kata sandi.',
+            'current_password.current_password' => 'Kata sandi saat ini salah.',
+            'password.min' => 'Kata sandi baru minimal '.self::MIN_PASSWORD_LENGTH.' karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
             'photo.image' => 'Format foto harus JPG atau PNG.',
             'photo.mimes' => 'Format foto harus JPG atau PNG.',

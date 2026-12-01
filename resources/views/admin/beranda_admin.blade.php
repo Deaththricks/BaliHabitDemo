@@ -168,7 +168,7 @@
             <span class="truncate">Selamat Datang, {{ $admin->name }}</span>
             <span class="flex-shrink-0">👋</span>
           </h1>
-          <p class="text-slate-500 text-[14px]">Berikut adalah ringkasan aktivitas di aplikasi BaliHabit hari ini.</p>
+          <p class="text-slate-500 text-[14px]">Berikut adalah ringkasan aktivitas di aplikasi BaliHabit {{ $periodPhrase }}.</p>
         </div>
 
         <!-- FILTER PERIODE -->

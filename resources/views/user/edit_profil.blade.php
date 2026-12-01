@@ -205,8 +205,8 @@
       </p>
       <p class="text-slate-500 text-[11px] mb-4">Misi Kebaikan & Karakter Baik <span class="mx-1">•</span> Pulau Dewata</p>
       <div class="flex justify-center gap-4 text-[11px] text-[#10B981] font-semibold">
-        <a href="#" class="hover:underline">Kebijakan Privasi</a>
-        <a href="#" class="hover:underline">Ketentuan Layanan</a>
+        <a href="{{ route('privacy') }}" class="hover:underline">Kebijakan Privasi</a>
+        <a href="{{ route('terms') }}" class="hover:underline">Ketentuan Layanan</a>
       </div>
       <div class="flex justify-center gap-4 text-[11px] text-[#10B981] font-semibold mt-2.5">
         <a href="{{ url('/halaman-bantuan') }}" class="hover:underline">Bantuan Ayah & Bunda</a>

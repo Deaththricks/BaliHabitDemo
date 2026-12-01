@@ -18,8 +18,16 @@ use Illuminate\Support\Str;
  *   php artisan db:seed --class=DemoDataSeeder        add / refresh demo data
  *   php artisan db:seed --class=RemoveDemoDataSeeder  remove all demo data
  *
+ * ⚠ OLD (D-60): this one also DELETES and re-creates the 4 demo stories (their pages,
+ * missions and questions) and the 4 old demo badges, and deletes everyone's reads, tries
+ * and badges on them, real kids' included. The old badges are found by name, so an
+ * admin-made badge with one of those names (like "Pahlawan Kebaikan") is deleted too.
+ * Stories, questions and badges are managed in the app now, so use DemoFamiliesSeeder
+ * instead: it only replaces the demo families. Use this one only once, on a fresh
+ * database that doesn't have the 4 demo stories yet.
+ *
  * Demo parents log in with their email (…@demo.balihabit.test) and password "demo12345".
- * Real accounts and data are never touched. Running it again replaces the old demo data.
+ * Real accounts are kept. Running it again replaces the old demo data.
  * The 4 demo stories, their missions/reflections and 4 badges are added too, because
  * activity cannot exist without them (same content as the reading and progress pages).
  */
@@ -74,10 +82,10 @@ class DemoDataSeeder extends Seeder
     private const BOY_NAMES = ['Putu Arya', 'Made Bagus', 'Komang Raka', 'Gede Bayu', 'Kadek Yoga', 'Wayan Dharma', 'Ketut Agus', 'Nyoman Surya', 'Putu Krisna', 'Made Satria'];
     private const GIRL_NAMES = ['Putu Intan', 'Made Sari', 'Komang Gita', 'Kadek Sinta', 'Ketut Laras', 'Wayan Ayu', 'Nyoman Dewi', 'Putu Kirana', 'Made Wulan', 'Kadek Tari'];
 
-    private Carbon $now;
+    protected Carbon $now;
 
     /** @var array<int, true> every timestamp (in seconds) already used, real or demo, to keep them all distinct */
-    private array $usedTimes = [];
+    protected array $usedTimes = [];
 
     public function run(): void
     {
@@ -164,7 +172,7 @@ class DemoDataSeeder extends Seeder
         return [$missionIds, $reflections, $badges];
     }
 
-    private function seedFamilies(array $missionIds, array $reflections, array $badges): void
+    protected function seedFamilies(array $missionIds, array $reflections, array $badges): void
     {
         $password = Hash::make(self::PASSWORD);
         $number = 0;
@@ -180,6 +188,8 @@ class DemoDataSeeder extends Seeder
                     'username' => $slug.'-'.$number,
                     'password' => $password,
                     'name' => $name,
+                    // Balinese names: "Ni …" is a woman (Ibu), "I …" a man (Ayah) (D-59)
+                    'gender' => str_starts_with($name, 'Ni ') ? 'female' : 'male',
                     'email' => $slug.'.'.$number.'@'.RemoveDemoDataSeeder::EMAIL_DOMAIN,
                     // About half have a phone number (unique demo range 62877…).
                     'no_tlp' => mt_rand(0, 1) ? '62877'.str_pad((string) $number, 8, '0', STR_PAD_LEFT) : null,
@@ -200,7 +210,7 @@ class DemoDataSeeder extends Seeder
     /**
      * @param  list<string>  $siblingNames  names already given to this parent's kids (updated here)
      */
-    private function seedChild(int $parentId, Carbon $parentCreated, array $missionIds, array $reflections, array $badges, array &$siblingNames): void
+    protected function seedChild(int $parentId, Carbon $parentCreated, array $missionIds, array $reflections, array $badges, array &$siblingNames): void
     {
         $isGirl = (bool) mt_rand(0, 1);
         $created = $this->randomIn($parentCreated->copy()->addMinutes(5), $this->now)
@@ -224,7 +234,7 @@ class DemoDataSeeder extends Seeder
 
         $score = 0;
         $lastActivity = $created;
-        $storyIds = array_keys(self::STORIES);
+        $storyIds = array_keys($missionIds);   // the stories this run uses (D-60)
         shuffle($storyIds);
 
         // Each step only happens if there is time for it before "now"
@@ -251,12 +261,13 @@ class DemoDataSeeder extends Seeder
             }
 
             // Missions and reflection, both after finishing the story.
-            [$done, $missionEnd] = $this->seedAttempt(
+            // A story without missions or questions has no tries of that kind (D-60).
+            [$done, $missionEnd] = $missionIds[$storyId] === [] ? [0, $completed] : $this->seedAttempt(
                 'mission', $childId, $storyId, $completed,
                 array_map(fn ($id) => ['id' => $id, 'correct' => true], $missionIds[$storyId]),
                 6 * 60, 75
             );
-            [, $reflectionEnd] = $this->seedAttempt(
+            [, $reflectionEnd] = ($reflections[$storyId] ?? []) === [] ? [0, $completed] : $this->seedAttempt(
                 'reflection', $childId, $storyId, $completed, $reflections[$storyId], 30, 80
             );
             // Same as Child::starTotals(): only missions give stars (one try per story here).
@@ -264,10 +275,13 @@ class DemoDataSeeder extends Seeder
             $lastActivity = $this->latest($lastActivity, $this->latest($missionEnd, $reflectionEnd));
         }
 
-        // Demo badges: earned when the kid's score reaches the badge minimum.
+        // Demo badges: earned when the kid's score reaches the badge minimum. If the last
+        // activity is right at "now" (no free minute left), the badge comes just after it,
+        // as the app would give it at that save (D-46, D-60).
         foreach ($badges as $badge) {
             $earned = $score >= $badge['min']
-                ? $this->randomIn($lastActivity, $this->earliest($lastActivity->copy()->addDay(), $this->now))
+                ? ($this->randomIn($lastActivity, $this->earliest($lastActivity->copy()->addDay(), $this->now))
+                    ?? $this->claim($lastActivity->copy()->addSecond()))
                 : null;
             if ($earned) {
                 DB::table('child_badges')->insert([
@@ -295,7 +309,7 @@ class DemoDataSeeder extends Seeder
      * @param  list<array{id: int, correct: bool}>  $items
      * @return array{0: int, 1: Carbon} [good answers (0 if the try is not finished), time of the last step]
      */
-    private function seedAttempt(string $type, int $childId, string $storyId, Carbon $after, array $items, int $maxGapMinutes, int $goodChance): array
+    protected function seedAttempt(string $type, int $childId, string $storyId, Carbon $after, array $items, int $maxGapMinutes, int $goodChance): array
     {
         $start = $this->randomIn($after, $this->earliest($after->copy()->addDays(2), $this->now));
         if (! $start) {
@@ -343,7 +357,7 @@ class DemoDataSeeder extends Seeder
      * A free (not yet used) random time strictly after $from and not later than $to.
      * Null when there is less than a minute between them, or no free second is left.
      */
-    private function randomIn(Carbon $from, Carbon $to): ?Carbon
+    protected function randomIn(Carbon $from, Carbon $to): ?Carbon
     {
         $low = $from->getTimestamp() + 1;
         $high = $to->getTimestamp();
@@ -366,7 +380,7 @@ class DemoDataSeeder extends Seeder
         return null;
     }
 
-    private function parentName(): string
+    protected function parentName(): string
     {
         $isFemale = (bool) mt_rand(0, 1);
 
@@ -375,13 +389,13 @@ class DemoDataSeeder extends Seeder
             : $this->pick(self::MALE_PREFIX).' '.$this->pick(self::MALE_NAMES);
     }
 
-    private function pick(array $list): string
+    protected function pick(array $list): string
     {
         return $list[mt_rand(0, count($list) - 1)];
     }
 
     /** A free random time on the day $daysAgo days back (today: at least 30 minutes before now). */
-    private function timeOnDay(int $daysAgo): Carbon
+    protected function timeOnDay(int $daysAgo): Carbon
     {
         $start = $this->now->copy()->startOfDay()->subDays($daysAgo)->subSecond();
         $end = $daysAgo === 0 ? $this->now->copy()->subMinutes(30) : $start->copy()->addDay();
@@ -390,7 +404,7 @@ class DemoDataSeeder extends Seeder
     }
 
     /** Mark the timestamps that already exist (real data) as used, so demo times never repeat them. */
-    private function reserveExistingTimes(): void
+    protected function reserveExistingTimes(): void
     {
         $columns = [
             'users' => ['created_at'], 'children' => ['created_at', 'deleted_at'],
@@ -408,18 +422,18 @@ class DemoDataSeeder extends Seeder
         }
     }
 
-    private function earliest(Carbon $a, Carbon $b): Carbon
+    protected function earliest(Carbon $a, Carbon $b): Carbon
     {
         return $a->lessThan($b) ? $a : $b;
     }
 
-    private function latest(Carbon $a, Carbon $b): Carbon
+    protected function latest(Carbon $a, Carbon $b): Carbon
     {
         return $a->greaterThan($b) ? $a : $b;
     }
 
     /** The first free second at or after $time (used for the fixed story/badge times a year ago). */
-    private function claim(Carbon $time): Carbon
+    protected function claim(Carbon $time): Carbon
     {
         $ts = $time->getTimestamp();
         while (isset($this->usedTimes[$ts])) {
@@ -429,7 +443,7 @@ class DemoDataSeeder extends Seeder
         return $this->take($ts);
     }
 
-    private function take(int $timestamp): Carbon
+    protected function take(int $timestamp): Carbon
     {
         $this->usedTimes[$timestamp] = true;
 

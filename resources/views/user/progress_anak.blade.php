@@ -81,7 +81,10 @@
               @else
                 {{ $isGirl ? '👧🏼' : '👦🏽' }}
               @endif
-              <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#10B981] border-2 border-white rounded-full"></div>
+              {{-- Green dot = the kid did something today (D-56), not "online" --}}
+              @if ($activeToday)
+                <div class="absolute bottom-0 right-0 w-3.5 h-3.5 bg-[#10B981] border-2 border-white rounded-full" title="Aktif hari ini" role="img" aria-label="Aktif hari ini"></div>
+              @endif
             </div>
             <div>
               <h2 class="font-extrabold text-xl text-[#1F2937]">{{ $child->name }}</h2>
@@ -233,9 +236,9 @@
         BaliHabit <span class="text-slate-300 font-normal mx-1.5">•</span> <span class="font-semibold text-slate-500">© 2026</span>
       </p>
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
-        <a href="#" class="hover:underline transition">Kebijakan Privasi</a>
+        <a href="{{ route('privacy') }}" class="hover:underline transition">Kebijakan Privasi</a>
         <span class="text-slate-300">•</span>
-        <a href="#" class="hover:underline transition">Ketentuan Layanan</a>
+        <a href="{{ route('terms') }}" class="hover:underline transition">Ketentuan Layanan</a>
       </div>
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
         <a href="{{ url('/halaman-bantuan') }}" class="hover:underline transition">Bantuan Ayah & Bunda</a>
@@ -352,7 +355,6 @@
   </div>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
-  <script src="{{ asset('assets/js/progress_anak.js') }}"></script>
 
   <script>
     // Fungsi untuk membuka popup lencana
@@ -388,6 +390,36 @@
         modal.classList.remove('flex');
       }, 300);
     }
+
+    // Drag the badge row sideways with the mouse (D-56). Phones swipe on their own.
+    // Lives here because the old link pointed to a file name that doesn't exist.
+    (function () {
+      const slider = document.getElementById('badgeSlider');
+      if (!slider) return;
+      let isDown = false;
+      let startX = 0;
+      let startScroll = 0;
+
+      function stopDrag() {
+        isDown = false;
+        slider.style.scrollSnapType = '';   // back to the snap from the "snap-x" class
+      }
+
+      slider.addEventListener('mousedown', (e) => {
+        isDown = true;
+        slider.style.scrollSnapType = 'none';   // snapping would fight the drag
+        startX = e.pageX - slider.offsetLeft;
+        startScroll = slider.scrollLeft;
+      });
+      slider.addEventListener('mouseleave', stopDrag);
+      slider.addEventListener('mouseup', stopDrag);
+      slider.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - slider.offsetLeft;
+        slider.scrollLeft = startScroll - (x - startX) * 1.5;
+      });
+    })();
 
     // Fungsi untuk mengubah tab perkembangan
     function changeTab(tabName) {

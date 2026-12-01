@@ -41,6 +41,9 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // "Ingat sesi saya" on the parent login keeps a parent logged in for 30 days
+            // (in minutes; Laravel's default is 400 days). Admins can't use it (D-58, D-59).
+            'remember' => 43200,
         ],
     ],
 

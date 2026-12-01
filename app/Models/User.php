@@ -18,9 +18,10 @@ use Illuminate\Notifications\Notifiable;
     'kota',
     'profile_picture',
     'pekerjaan',
+    'gender',
     'password',
 ])]
-#[Hidden(['password'])]
+#[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

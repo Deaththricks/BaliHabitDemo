@@ -1,18 +1,21 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Middleware\EnsureUserRole;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminProfileController;
 use App\Http\Controllers\Admin\BadgeController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\HelpMessageController as AdminHelpMessageController;
 use App\Http\Controllers\Admin\ReflectionController;
 use App\Http\Controllers\Admin\StoryController;
 use App\Http\Controllers\Admin\StoryPageController;
 use App\Http\Controllers\Admin\UserManagementController as AdminUserManagementController;
 use App\Http\Controllers\ChildController;
 use App\Http\Controllers\ChildProgressController;
+use App\Http\Controllers\HelpMessageController;
 use App\Http\Controllers\ParentDashboardController;
 use App\Http\Controllers\ParentProfileController;
 
@@ -20,6 +23,9 @@ use App\Http\Controllers\ParentProfileController;
 Route::view('/', 'user.index')->name('home');
 Route::view('/cerita', 'user.cerita')->name('cerita');
 Route::view('/tentang', 'user.tentang')->name('tentang');
+// Footer pages, blank for now; the team will write them (D-57)
+Route::view('/kebijakan-privasi', 'user.kebijakan_privasi')->name('privacy');
+Route::view('/ketentuan-layanan', 'user.ketentuan_layanan')->name('terms');
 Route::view('/detail-cerita', 'user.detail_cerita')->name('detail-cerita');
 
 /* Autentikasi Parent */
@@ -33,7 +39,19 @@ Route::post('/register', [RegisteredUserController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('register.store');
 
-Route::view('/lupa-sandi', 'user.lupa_sandi')->name('password.request');
+/* Lupa Sandi Orang Tua (D-61): kode OTP 6 angka lewat email, lalu kata sandi baru */
+Route::middleware('cache.headers:no_store;private')->group(function () {
+    // "Lupa Sandi?" (Masuk / Ubah Sandi) and "Kirim Ulang OTP". The "lupa-sandi" prefix
+    // gives these 2 routes their own 10-per-minute count, apart from the login's.
+    Route::post('/lupa-sandi/kirim', [PasswordOtpController::class, 'send'])
+        ->middleware('throttle:10,1,lupa-sandi')
+        ->name('password.otp.send');
+    Route::get('/lupa-sandi', [PasswordOtpController::class, 'show'])->name('password.request');
+    Route::post('/lupa-sandi/verifikasi', [PasswordOtpController::class, 'verify'])
+        ->middleware('throttle:10,1,lupa-sandi')
+        ->name('password.otp.verify');
+    Route::put('/lupa-sandi', [PasswordOtpController::class, 'reset'])->name('password.otp.reset');
+});
 
 /* Halaman yang hanya dapat diakses akun Parent */
 // cache.headers no_store: the browser keeps no copy of logged-in pages, so after logout
@@ -62,6 +80,8 @@ Route::middleware([EnsureUserRole::class . ':parent', 'cache.headers:no_store;pr
     Route::view('/ubah-sandi', 'user.ubah_sandi');
     Route::put('/ubah-sandi', [ParentProfileController::class, 'updatePassword'])->name('parent.password.update');
     Route::view('/halaman-bantuan', 'user.halaman_bantuan');
+    // "Kirim Pesan Bantuan": saved in help_messages (D-50, D-51)
+    Route::post('/halaman-bantuan', [HelpMessageController::class, 'store'])->name('help.store');
 
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 });
@@ -172,6 +192,15 @@ Route::prefix('admin')->middleware([EnsureUserRole::class . ':admin', 'cache.hea
     Route::get('/edit-lencana/{badgeId}', [BadgeController::class, 'edit'])->whereNumber('badgeId')->name('admin.badges.edit');
     Route::put('/edit-lencana/{badgeId}', [BadgeController::class, 'update'])->whereNumber('badgeId')->name('admin.badges.update');
     Route::delete('/lencana-management/{badgeId}', [BadgeController::class, 'destroy'])->whereNumber('badgeId')->name('admin.badges.destroy');
+
+    /*
+    | PESAN BANTUAN in the admin bell (D-52): JSON for global_admin.js
+    */
+    Route::get('/pesan-bantuan', [AdminHelpMessageController::class, 'index'])->name('admin.help.index');
+    Route::post('/pesan-bantuan/dibaca-semua', [AdminHelpMessageController::class, 'markAllRead'])->name('admin.help.read-all');
+    Route::post('/pesan-bantuan/{messageId}/dibaca', [AdminHelpMessageController::class, 'markRead'])->whereNumber('messageId')->name('admin.help.read');
+    Route::post('/pesan-bantuan/{messageId}/dibalas', [AdminHelpMessageController::class, 'markReplied'])->whereNumber('messageId')->name('admin.help.replied');
+    Route::delete('/pesan-bantuan/{messageId}', [AdminHelpMessageController::class, 'destroy'])->whereNumber('messageId')->name('admin.help.destroy');
 
     Route::view('/profil', 'admin.profil_admin')
     ->name('admin.profile');

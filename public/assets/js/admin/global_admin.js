@@ -189,6 +189,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // =========================================================================
 // --- 5. SISTEM NOTIFIKASI PUSAT BANTUAN ADMIN ---
+// Pesan Bantuan from parents, from the database (help_messages, D-52) through
+// /admin/pesan-bantuan (Admin\HelpMessageController). Fetched when the page opens and
+// each time the bell is opened. Text from parents is always escaped.
 // =========================================================================
 function initAdminNotifications() {
   const header = document.querySelector('header');
@@ -294,29 +297,65 @@ function initAdminNotifications() {
     }
   });
 
-  window.addEventListener('storage', (e) => {
-    if (e.key === 'balihabit_help_messages') {
-      renderAdminNotifications();
-    }
-  });
+  // Each time the bell opens, load the newest messages.
+  bellBtn.addEventListener('click', () => loadHelpMessages());
 
-  renderAdminNotifications();
+  loadHelpMessages();
 }
+
+// --- Data from the server ---
+// Same base as the page's own logout address (…/admin/logout → …/admin/pesan-bantuan).
+const HELP_URL = (document.getElementById('adminLogoutForm')?.action || '/admin/logout').replace(/\/logout$/, '/pesan-bantuan');
+let helpMessages = [];
+
+function helpCsrfToken() {
+  const input = document.querySelector('#adminLogoutForm input[name="_token"]');
+  return input ? input.value : '';
+}
+
+function escapeHelpText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// Sends one action (POST or DELETE) and returns the server's answer, or null if it failed.
+async function sendHelpAction(method, path) {
+  try {
+    const response = await fetch(HELP_URL + path, {
+      method,
+      headers: { 'X-CSRF-TOKEN': helpCsrfToken(), 'Accept': 'application/json' },
+    });
+    const body = await response.json().catch(() => ({}));
+    return response.ok ? body : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+window.loadHelpMessages = async function() {
+  try {
+    const response = await fetch(HELP_URL, { headers: { 'Accept': 'application/json' } });
+    if (!response.ok) return;
+    const body = await response.json();
+    helpMessages = Array.isArray(body.messages) ? body.messages : [];
+    renderAdminNotifications(body.unread || 0);
+  } catch (e) {
+    // offline or logged out: keep what is shown
+  }
+};
 
 window.closeNotifDropdown = function() {
   const menu = document.getElementById('adminNotifMenu');
   if (menu) menu.style.display = 'none';
 };
 
-window.renderAdminNotifications = function() {
-  const daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
+window.renderAdminNotifications = function(unread) {
   const badge = document.getElementById('adminNotifBadge');
   const countBadge = document.getElementById('adminNotifCount');
   const listEl = document.getElementById('adminNotifList');
 
   if (!listEl) return;
 
-  const jumlahBaru = daftarPesan.filter(item => !item.dibaca).length;
+  const jumlahBaru = typeof unread === 'number' ? unread : helpMessages.filter(item => !item.read).length;
 
   if (badge) {
     badge.style.display = jumlahBaru > 0 ? 'block' : 'none';
@@ -326,7 +365,7 @@ window.renderAdminNotifications = function() {
     countBadge.innerText = `${jumlahBaru} Baru`;
   }
 
-  if (daftarPesan.length === 0) {
+  if (helpMessages.length === 0) {
     listEl.innerHTML = `
       <div class="p-6 text-center text-xs text-slate-400 font-medium">
         Belum ada pesan bantuan masuk dari orang tua.
@@ -335,24 +374,24 @@ window.renderAdminNotifications = function() {
     return;
   }
 
-  listEl.innerHTML = daftarPesan.map(item => `
-    <div onclick="bukaDetailBantuan(${item.id})" class="p-4 hover:bg-slate-50 transition cursor-pointer flex items-start gap-3 ${!item.dibaca ? 'bg-emerald-50/40' : ''}">
-      <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style="background-color: ${!item.dibaca ? '#10B981' : 'transparent'};"></div>
+  listEl.innerHTML = helpMessages.map(item => `
+    <div onclick="bukaDetailBantuan(${Number(item.id)})" class="p-4 hover:bg-slate-50 transition cursor-pointer flex items-start gap-3 ${!item.read ? 'bg-emerald-50/40' : ''}">
+      <div class="w-2 h-2 rounded-full mt-1.5 flex-shrink-0" style="background-color: ${!item.read ? '#10B981' : 'transparent'};"></div>
       <div class="flex-grow min-w-0">
         <div class="flex justify-between items-center gap-2 mb-0.5">
-          <p class="text-xs font-extrabold text-[#0F172A] truncate">${item.nama}</p>
-          <span class="text-[10px] text-slate-400 flex-shrink-0">${item.waktu}</span>
+          <p class="text-xs font-extrabold text-[#0F172A] truncate">${escapeHelpText(item.name)}</p>
+          <span class="text-[10px] text-slate-400 flex-shrink-0" title="${escapeHelpText(item.sentAt)}">${escapeHelpText(item.time)}</span>
         </div>
         <div class="flex items-center gap-1.5 mb-0.5">
-          <p class="text-[11px] font-bold text-[#10B981] truncate">${item.kategori}</p>
-          ${item.dibalas
+          <p class="text-[11px] font-bold text-[#10B981] truncate">${escapeHelpText(item.category)}</p>
+          ${item.replied
             ? '<span class="text-[9px] font-extrabold bg-emerald-50 text-emerald-600 px-1.5 py-0.2 rounded">Dibalas</span>'
             : '<span class="text-[9px] font-extrabold bg-amber-50 text-amber-600 px-1.5 py-0.2 rounded">Belum dibalas</span>'}
         </div>
-        <p class="text-xs text-slate-500 truncate">${item.pesan}</p>
+        <p class="text-xs text-slate-500 truncate">${escapeHelpText(item.message)}</p>
       </div>
-      ${item.dibalas ? `
-        <button type="button" onclick="hapusPesanBantuan(event, ${item.id})" class="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition flex-shrink-0 cursor-pointer" title="Hapus pesan yang sudah dibalas">
+      ${item.replied ? `
+        <button type="button" onclick="hapusPesanBantuan(event, ${Number(item.id)})" class="p-1.5 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition flex-shrink-0 cursor-pointer" title="Hapus pesan yang sudah dibalas">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
         </button>
       ` : ''}
@@ -365,25 +404,12 @@ window.tutupModalDetailBantuan = function() {
   if (modal) modal.style.display = 'none';
 };
 
-window.bukaDetailBantuan = function(id) {
-  let daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
-  const target = daftarPesan.find(item => item.id === id);
-  if (!target) return;
-
-  target.dibaca = true;
-  localStorage.setItem('balihabit_help_messages', JSON.stringify(daftarPesan));
-  renderAdminNotifications();
-
-  document.getElementById('helpModalCategory').innerText = target.kategori;
-  document.getElementById('helpModalName').innerText = target.nama;
-  document.getElementById('helpModalEmail').innerText = target.email;
-  document.getElementById('helpModalMessage').innerText = target.pesan;
-
+// Shows "Menunggu Balasan" or "Sudah Dibalas" (with Hapus) in the open popup.
+function showHelpStatus(target) {
   const statusBadge = document.getElementById('helpModalStatusBadge');
   const deleteBtn = document.getElementById('helpModalDeleteBtn');
-  const replyBtn = document.getElementById('helpModalReplyBtn');
 
-  if (target.dibalas) {
+  if (target.replied) {
     if (statusBadge) {
       statusBadge.innerText = '✓ Sudah Dibalas';
       statusBadge.className = 'bg-emerald-50 text-emerald-600 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
@@ -403,8 +429,28 @@ window.bukaDetailBantuan = function(id) {
       deleteBtn.style.display = 'none';
     }
   }
+}
 
-  replyBtn.href = `mailto:${target.email}?subject=Balasan Pusat Bantuan BaliHabit - ${encodeURIComponent(target.kategori)}`;
+window.bukaDetailBantuan = function(id) {
+  const target = helpMessages.find(item => item.id === id);
+  if (!target) return;
+
+  // Opening marks it read on the server.
+  if (!target.read) {
+    target.read = true;
+    renderAdminNotifications();
+    sendHelpAction('POST', `/${id}/dibaca`).then(() => loadHelpMessages());
+  }
+
+  // innerText: the parent's text is shown as plain text.
+  document.getElementById('helpModalCategory').innerText = target.category;
+  document.getElementById('helpModalName').innerText = target.name;
+  document.getElementById('helpModalEmail').innerText = `${target.email} · ${target.sentAt}`;
+  document.getElementById('helpModalMessage').innerText = target.message;
+  showHelpStatus(target);
+
+  const replyBtn = document.getElementById('helpModalReplyBtn');
+  replyBtn.href = `mailto:${encodeURIComponent(target.email).replace('%40', '@')}?subject=${encodeURIComponent('Balasan Pusat Bantuan BaliHabit - ' + target.category)}`;
   replyBtn.onclick = function() {
     tandaiPesanDibalas(target.id);
   };
@@ -414,51 +460,37 @@ window.bukaDetailBantuan = function(id) {
   if (modal) modal.style.display = 'flex';
 };
 
-window.tandaiPesanDibalas = function(id) {
-  let daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
-  const target = daftarPesan.find(item => item.id === id);
+// "Balas Email" opens the admin's email app; the message is then marked replied.
+window.tandaiPesanDibalas = async function(id) {
+  const target = helpMessages.find(item => item.id === id);
   if (!target) return;
 
-  target.dibaca = true;
-  target.dibalas = true;
-  localStorage.setItem('balihabit_help_messages', JSON.stringify(daftarPesan));
-  renderAdminNotifications();
-
-  const statusBadge = document.getElementById('helpModalStatusBadge');
-  const deleteBtn = document.getElementById('helpModalDeleteBtn');
-  if (statusBadge) {
-    statusBadge.innerText = '✓ Sudah Dibalas';
-    statusBadge.className = 'bg-emerald-50 text-emerald-600 text-[10px] font-extrabold px-2.5 py-1 rounded-full';
-  }
-  if (deleteBtn) {
-    deleteBtn.style.display = 'flex';
-    deleteBtn.onclick = function(e) {
-      hapusPesanBantuan(e, id);
-    };
-  }
+  const result = await sendHelpAction('POST', `/${id}/dibalas`);
+  if (!result) return;
+  target.read = true;
+  target.replied = true;
+  showHelpStatus(target);
+  loadHelpMessages();
 };
 
-window.hapusPesanBantuan = function(event, id) {
+// "Hapus": only for messages that were replied to (the server checks this too).
+window.hapusPesanBantuan = async function(event, id) {
   if (event) event.stopPropagation();
 
-  let daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
-  const target = daftarPesan.find(item => item.id === id);
+  const target = helpMessages.find(item => item.id === id);
+  if (!target || !target.replied) return;
 
-  if (!target || !target.dibalas) return;
-
-  daftarPesan = daftarPesan.filter(item => item.id !== id);
-  localStorage.setItem('balihabit_help_messages', JSON.stringify(daftarPesan));
+  const result = await sendHelpAction('DELETE', `/${id}`);
+  if (!result) return;
 
   tutupModalDetailBantuan();
-  renderAdminNotifications();
+  await loadHelpMessages();
 
   const menu = document.getElementById('adminNotifMenu');
   if (menu) menu.style.display = 'block';
 };
 
-window.tandaiSemuaNotifDibaca = function() {
-  let daftarPesan = JSON.parse(localStorage.getItem('balihabit_help_messages')) || [];
-  daftarPesan = daftarPesan.map(item => ({ ...item, dibaca: true }));
-  localStorage.setItem('balihabit_help_messages', JSON.stringify(daftarPesan));
-  renderAdminNotifications();
+window.tandaiSemuaNotifDibaca = async function() {
+  await sendHelpAction('POST', '/dibaca-semua');
+  loadHelpMessages();
 };

@@ -72,6 +72,8 @@ class DashboardController extends Controller
             'period' => $period,
             // "Hari Ini" shows today's numbers, without the "Sekarang" line.
             'showToday' => $period === 'hari-ini',
+            // Subtitle follows the dropdown (D-55): "hari ini", "sejak kemarin", "sejak 7 hari lalu", ...
+            'periodPhrase' => $this->periodPhrase($period),
             // "Aktivitas Pengguna Terbaru": the newest 3 events.
             'aktivitas' => ActivityLog::latest(3),
         ]);
@@ -82,12 +84,23 @@ class DashboardController extends Controller
         $today = Carbon::today();
 
         return match ($period) {
+            '1-hari' => $today->subDay(),   // yesterday 00:00 (was missing, so it used today, D-55)
             '7-hari' => $today->subDays(7),
             '1-bulan' => $today->subMonth(),
             '3-bulan' => $today->subMonths(3),
             '6-bulan' => $today->subMonths(6),
             '1-tahun' => $today->subYear(),
             default => $today,
+        };
+    }
+
+    /** The end of the subtitle "Berikut adalah ringkasan aktivitas di aplikasi BaliHabit …". */
+    private function periodPhrase(string $period): string
+    {
+        return match ($period) {
+            'hari-ini' => 'hari ini',
+            '1-hari' => 'sejak kemarin',
+            default => 'sejak '.mb_strtolower(self::PERIODS[$period]),   // e.g. "sejak 7 hari lalu"
         };
     }
 

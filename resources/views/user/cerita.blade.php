@@ -131,9 +131,9 @@
         BaliHabit <span class="text-slate-400 font-normal mx-1">•</span> <span class="font-normal text-slate-500">© 2026</span>
       </p>
       <div class="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-[#10B981] font-semibold">
-        <a href="#" class="hover:underline">Kebijakan Privasi</a>
+        <a href="{{ route('privacy') }}" class="hover:underline">Kebijakan Privasi</a>
         <span class="text-slate-300">•</span>
-        <a href="#" class="hover:underline">Ketentuan Layanan</a>
+        <a href="{{ route('terms') }}" class="hover:underline">Ketentuan Layanan</a>
       </div>
       <div class="flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-[#10B981] font-semibold mt-2">
         <a href="{{ url('/halaman-bantuan') }}" class="hover:underline">Bantuan Ayah & Bunda</a>

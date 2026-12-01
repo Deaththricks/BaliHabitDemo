@@ -31,7 +31,8 @@ class AuthenticatedSessionController extends Controller
             'role' => 'parent',
         ];
 
-        if (! Auth::guard('web')->attempt($credentials)) {
+        // "Ingat sesi saya" ticked: stay logged in after the browser closes (D-59).
+        if (! Auth::guard('web')->attempt($credentials, $request->boolean('remember'))) {
             return back()
                 ->withErrors([
                     'email' => 'Email atau kata sandi tidak sesuai dengan akun orang tua.',
