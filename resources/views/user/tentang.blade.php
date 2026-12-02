@@ -8,6 +8,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
+  {{-- A logged-in parent sees the parent top bar here too (like Kebijakan/Ketentuan, D-58) --}}
+  @if (auth()->user()?->role === 'parent')
+    @include('user.partials.parent_nav')
+  @else
 <!-- ================= NAV BAR ================= -->
   <nav class="flex justify-between items-center px-6 py-4 max-w-6xl mx-auto w-full bg-white/80 backdrop-blur-md sticky top-0 z-40">
 
@@ -47,6 +51,7 @@
     </div>
     </div>
   </nav>
+  @endif
 
   <!-- ================= KONTEN UTAMA ================= -->
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-12">
@@ -143,13 +148,18 @@
 
       <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold text-[#10B981]">
         <a href="{{ url('/halaman-bantuan') }}" class="hover:underline transition">Bantuan Ayah & Bunda</a>
+        @guest
         <span class="text-slate-300">•</span>
         <a href="{{ url('/admin/login') }}" class="hover:underline transition">Masuk sebagai Admin</a>
+        @endguest
       </div>
 
     </div>
   </footer>
 
+  @if (auth()->user()?->role === 'parent')
+    @include('user.partials.parent_menus')
+  @else
 <!-- ================= POPUP MENU NAVIGASI (Mobile) ================= -->
   <div id="mobileMenu" class="fixed inset-0 z-[60] hidden lg:hidden">
     <div id="menuBackdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
@@ -201,6 +211,7 @@
       </div>
     </div>
   </div>
+  @endif
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
 </body>

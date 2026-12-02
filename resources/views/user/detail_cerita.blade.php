@@ -8,6 +8,10 @@
 </head>
 <body class="bg-slate-50 text-slate-800 font-sans antialiased">
 
+  {{-- A logged-in parent sees the parent top bar here too (like Kebijakan/Ketentuan, D-58) --}}
+  @if (auth()->user()?->role === 'parent')
+    @include('user.partials.parent_nav')
+  @else
   <!-- ================= NAV BAR ================= -->
   <nav class="flex justify-between items-center px-6 py-4 max-w-6xl mx-auto w-full bg-white/80 backdrop-blur-md sticky top-0 z-40">
 
@@ -43,6 +47,7 @@
       </button>
     </div>
   </nav>
+  @endif
 
   <!-- ================= KONTEN UTAMA ================= -->
   <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-16">
@@ -111,7 +116,9 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <h4 class="font-bold text-slate-900 text-xs">Bahasa Bali</h4>
-              <button class="text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer">
+              @php $audioUrl = $previewPage?->balinese_audio ? asset('storage/' . ltrim($previewPage->balinese_audio, '/')) : ''; @endphp
+              {{-- Plays this language's preview audio (D-77); greyed out when there is none --}}
+              <button type="button" class="preview-audio-btn text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer {{ $audioUrl ? '' : 'opacity-50 cursor-not-allowed' }}" data-audio="{{ $audioUrl }}" aria-label="Putar audio Bahasa Bali" title="{{ $audioUrl ? 'Putar audio' : 'Audio belum tersedia' }}" @disabled(! $audioUrl)>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
@@ -122,7 +129,9 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <h4 class="font-bold text-slate-900 text-xs">Bahasa Indonesia</h4>
-              <button class="text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer">
+              @php $audioUrl = $previewPage?->indonesian_audio ? asset('storage/' . ltrim($previewPage->indonesian_audio, '/')) : ''; @endphp
+              {{-- Plays this language's preview audio (D-77); greyed out when there is none --}}
+              <button type="button" class="preview-audio-btn text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer {{ $audioUrl ? '' : 'opacity-50 cursor-not-allowed' }}" data-audio="{{ $audioUrl }}" aria-label="Putar audio Bahasa Indonesia" title="{{ $audioUrl ? 'Putar audio' : 'Audio belum tersedia' }}" @disabled(! $audioUrl)>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
@@ -133,7 +142,9 @@
           <div>
             <div class="flex justify-between items-center mb-1">
               <h4 class="font-bold text-slate-900 text-xs">Bahasa Inggris</h4>
-              <button class="text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer">
+              @php $audioUrl = $previewPage?->english_audio ? asset('storage/' . ltrim($previewPage->english_audio, '/')) : ''; @endphp
+              {{-- Plays this language's preview audio (D-77); greyed out when there is none --}}
+              <button type="button" class="preview-audio-btn text-[#10B981] hover:bg-emerald-50 p-1 rounded-md transition cursor-pointer {{ $audioUrl ? '' : 'opacity-50 cursor-not-allowed' }}" data-audio="{{ $audioUrl }}" aria-label="Putar audio Bahasa Inggris" title="{{ $audioUrl ? 'Putar audio' : 'Audio belum tersedia' }}" @disabled(! $audioUrl)>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
@@ -145,7 +156,8 @@
     </div>
 
     <!-- Tombol CTA Bawah -->
-    <a href="{{ url('/registrasi') }}" class="w-full bg-[#10B981] text-white font-bold py-4 rounded-full flex justify-center items-center gap-2 hover:bg-[#059669] transition shadow-md mt-6 cursor-pointer">
+    {{-- Logged-in parent: Belajar Bersama (Anak Saya first if no kid is picked); others: Registrasi --}}
+    <a href="{{ auth()->user()?->role === 'parent' ? route('children.learn') : url('/registrasi') }}" class="w-full bg-[#10B981] text-white font-bold py-4 rounded-full flex justify-center items-center gap-2 hover:bg-[#059669] transition shadow-md mt-6 cursor-pointer">
       Yuk Baca Seluruh Cerita
       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" /></svg>
     </a>
@@ -170,6 +182,9 @@
     </div>
   </footer>
 
+  @if (auth()->user()?->role === 'parent')
+    @include('user.partials.parent_menus')
+  @else
   <!-- ================= POPUP MENU NAVIGASI (MOBILE) ================= -->
   <div id="mobileMenu" class="fixed inset-0 z-[60] hidden lg:hidden">
     <div id="menuBackdrop" class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
@@ -213,7 +228,45 @@
       </div>
     </div>
   </div>
+  @endif
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <script>
+    // Preview audio (D-77): each button plays its language once, a second tap stops it;
+    // starting one stops the others. The icon switches between speaker and stop.
+    (function () {
+      const SPEAKER = '<path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />';
+      const STOP = '<path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />';
+      let playing = null; // {audio, button}
+
+      function setIcon(button, on) {
+        const svg = button.querySelector('svg');
+        if (svg) svg.innerHTML = on ? STOP : SPEAKER;
+      }
+
+      function stop() {
+        if (!playing) return;
+        playing.audio.pause();
+        playing.audio.currentTime = 0;
+        setIcon(playing.button, false);
+        playing = null;
+      }
+
+      document.querySelectorAll('.preview-audio-btn').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const url = button.dataset.audio;
+          if (!url) return;
+          const same = playing && playing.button === button;
+          stop();
+          if (same) return;
+          const audio = new Audio(url);
+          playing = { audio: audio, button: button };
+          setIcon(button, true);
+          audio.addEventListener('ended', stop);
+          audio.play().catch(stop);
+        });
+      });
+    })();
+  </script>
 </body>
 </html>

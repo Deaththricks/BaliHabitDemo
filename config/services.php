@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // "Masuk dengan Google" for parents (D-85, Laravel Socialite). The Client ID and secret
+    // come from Google Cloud (Clients → Web application); the redirect URI must be listed
+    // there exactly. Empty = the Google button says "belum diatur".
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback'),
+    ],
+
 ];

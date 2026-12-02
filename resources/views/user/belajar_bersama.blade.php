@@ -122,13 +122,25 @@
             <!-- Indikator Progress Cerita (anak yang dipilih) -->
             @include('user.partials.story_progress', ['p' => $storyProgress->get($story->story_id, $noProgress)])
 
+            {{-- "Baca Lagi" once this kid finished reading the story; a story without pages opens the
+                 "sedang dalam pengembangan" popup instead of Baca --}}
+            @php $storyLabel = ($readCounts[$story->story_id] ?? 0) > 0 ? 'Baca Lagi' : 'Mulai Baca'; @endphp
+            @if ($story->pages_count > 0)
             <a
               href="{{ url('/halaman-baca') }}?cerita={{ urlencode($story->story_id) }}"
               class="mt-auto w-full bg-[#10B981] text-white font-bold py-2.5 rounded-xl text-[11px] md:text-xs flex items-center justify-center gap-1.5 hover:bg-[#059669] transition cursor-pointer"
             >
-              Mulai Baca
+              {{ $storyLabel }}
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
             </a>
+            @else
+            <button type="button" onclick="document.getElementById('story-dev-popup').classList.remove('hidden')"
+              class="mt-auto w-full bg-[#10B981] text-white font-bold py-2.5 rounded-xl text-[11px] md:text-xs flex items-center justify-center gap-1.5 hover:bg-[#059669] transition cursor-pointer"
+            >
+              {{ $storyLabel }}
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" /></svg>
+            </button>
+            @endif
           </div>
         @empty
           <div class="col-span-2 md:col-span-3 lg:col-span-4 bg-white border border-dashed border-gray-200 rounded-[1.5rem] p-8 text-center">
@@ -159,6 +171,29 @@
     </div>
   </div>
   @endif
+
+  {{-- ================= POPUP CERITA DALAM PENGEMBANGAN =================
+       A story without Baca pages yet: from its button here, or sent back from its Baca page
+       (flash story_unavailable). "Oke" only hides the popup. --}}
+  <div id="story-dev-popup" role="dialog" aria-modal="true" aria-labelledby="story-dev-title" class="{{ $showStoryUnavailablePopup ? '' : 'hidden' }} fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm px-4 flex items-center justify-center">
+    <div class="bg-white rounded-[2rem] px-6 py-8 w-full max-w-[320px] flex flex-col items-center text-center shadow-2xl">
+      <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center text-[#10B981] mb-5">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8"><path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" /></svg>
+      </div>
+      <h2 id="story-dev-title" class="text-xl font-extrabold text-[#1F2937] mb-2 tracking-tight">Sedang Dikembangkan</h2>
+      <p class="text-sm text-slate-500 mb-7 leading-relaxed" style="text-wrap: balance">
+        Cerita ini sedang dalam pengembangan. Silakan kembali lagi nanti, dan terima kasih atas antusiasmenya!
+      </p>
+      <button type="button" onclick="document.getElementById('story-dev-popup').classList.add('hidden')" class="w-full bg-[#10B981] text-white font-extrabold py-3.5 rounded-2xl shadow-md hover:bg-[#059669] transition text-sm sm:text-base cursor-pointer">
+        Oke
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= POPUP LENCANA BARU (D-90) =================
+       Badges this kid got but hasn't seen yet (from Misi or an admin save). Placed after
+       the other popups so it shows on top. -->
+  @include('user.partials.new_badge_popup', ['buttonLabel' => 'Oke'])
 
 <!-- ================= FOOTER UTAMA (KONSISTEN) ================= -->
   <footer class="bg-slate-50 pt-10 pb-16 mt-auto border-t border-gray-100">

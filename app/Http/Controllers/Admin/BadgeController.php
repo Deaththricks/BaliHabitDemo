@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Child;
 use App\Support\BadgeIcons;
+use App\Support\BadgePopup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -76,16 +77,42 @@ class BadgeController extends Controller
         return view('admin.edit_lencana', ['badge' => $this->findBadge($badgeId)]);
     }
 
-    /** Saves the changes. Kids who already earned the badge keep it, even if the minimum goes up;
-     *  if it goes down, kids who now have enough stars get it right away. */
+    /** Saves the changes. If the minimum goes up, kids whose stars no longer reach it lose the
+     *  badge (D-78); if it goes down, kids who now have enough stars get it right away. */
     public function update(Request $request, int $badgeId): RedirectResponse
     {
         $this->findBadge($badgeId);
         $values = $this->validatedBadge($request, $badgeId);
 
-        DB::table('badges')->where('badge_id', $badgeId)->update($values + ['updated_at' => now()]);
+        $taken = DB::transaction(function () use ($badgeId, $values) {
+            DB::table('badges')->where('badge_id', $badgeId)->update($values + ['updated_at' => now()]);
 
-        return redirect()->route('admin.badges.index')->with('success', 'Perubahan lencana berhasil disimpan.'.$this->givenNote());
+            return $this->takeAwayBelow($badgeId, $values['minimum_stars']);
+        });
+
+        $takenNote = $taken > 0 ? " {$taken} anak kehilangan lencana ini karena bintangnya belum mencapai minimum baru." : '';
+
+        return redirect()->route('admin.badges.index')->with('success', 'Perubahan lencana berhasil disimpan.'.$takenNote.$this->givenNote());
+    }
+
+    /**
+     * Removes the badge from kids whose total stars (Child::starTotals) are now below its
+     * minimum, Nonaktif kids included. Returns how many lost it.
+     */
+    private function takeAwayBelow(int $badgeId, int $minimum): int
+    {
+        $holders = DB::table('child_badges')->where('badge_id', $badgeId)->pluck('child_id');
+        if ($holders->isEmpty()) {
+            return 0;
+        }
+
+        $stars = Child::starTotals($holders);
+        $below = $holders->filter(fn ($childId) => ($stars[$childId] ?? 0) < $minimum)->values();
+        if ($below->isEmpty()) {
+            return 0;
+        }
+
+        return DB::table('child_badges')->where('badge_id', $badgeId)->whereIn('child_id', $below)->delete();
     }
 
     /** Hapus: the badge and every kid's "earned" row for it. */
@@ -140,12 +167,15 @@ class BadgeController extends Controller
     }
 
     /**
-     * Gives badges to every active kid who has enough stars (D-46) and returns a note for
-     * the green message, e.g. " 12 lencana langsung diberikan ke anak …", or "" if none.
+     * Gives badges to every active kid who has enough stars (D-46), keeps them for each
+     * kid's "Lencana Baru!" popup (BadgePopup, D-90), and returns a note for the green
+     * message, e.g. " 12 lencana langsung diberikan ke anak …", or "" if none.
      */
     private function givenNote(): string
     {
-        $given = Child::awardBadges(Child::query()->pluck('child_id'));
+        $givenByChild = Child::awardBadges(Child::query()->pluck('child_id'));
+        BadgePopup::remember($givenByChild);
+        $given = array_sum(array_map('count', $givenByChild));
 
         return $given > 0 ? " {$given} lencana langsung diberikan ke anak yang bintangnya sudah cukup." : '';
     }

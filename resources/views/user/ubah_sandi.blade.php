@@ -73,9 +73,16 @@
           </svg>
         </div>
         <p class="text-[11px] sm:text-[13px] text-slate-600 leading-relaxed font-medium">
-          Pastikan kata sandi minimal <span class="font-extrabold text-[#1F2937]">8 karakter</span> dengan kombinasi huruf dan angka untuk melindungi privasi data si kecil.
+          Pastikan kata sandi minimal <span class="font-extrabold text-[#1F2937]">8 karakter</span>, berisi minimal 1 angka dan 1 huruf kapital, untuk melindungi privasi data si kecil.
         </p>
       </div>
+
+      {{-- Accounts made with Google have no password yet (D-85): Lupa Sandi makes one --}}
+      @if (auth()->user()->password === null)
+        <p class="bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold rounded-xl px-4 py-3 mb-6">
+          Akun ini dibuat lewat Google dan belum punya kata sandi. Tekan "Lupa kata sandi saat ini?" untuk membuatnya.
+        </p>
+      @endif
 
       <!-- FORM PENGISIAN -->
       <form id="formUbahSandi" action="{{ route('parent.password.update') }}" method="POST" novalidate class="flex flex-col gap-6">

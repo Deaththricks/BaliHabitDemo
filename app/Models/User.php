@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'username',
@@ -54,6 +55,28 @@ class User extends Authenticatable
     public function children(): HasMany
     {
         return $this->hasMany(Child::class, 'parent_id', 'user_id');
+    }
+
+    /**
+     * A free username made from a name: "Ni Luh Sari" -> "ni-luh-sari", then "ni-luh-sari-1",
+     * "-2"… if taken (max 100 characters; "parent" when the name has no letters).
+     * Used by registration and by Google sign-up (D-85).
+     */
+    public static function uniqueUsername(string $name): string
+    {
+        $base = Str::slug($name);
+        $base = $base !== '' ? $base : 'parent';
+        $base = mb_substr($base, 0, 85);
+
+        $username = $base;
+        $suffix = 1;
+
+        while (static::query()->where('username', $username)->exists()) {
+            $suffixText = '-'.$suffix++;
+            $username = mb_substr($base, 0, 100 - mb_strlen($suffixText)).$suffixText;
+        }
+
+        return $username;
     }
 
     /**

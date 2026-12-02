@@ -1,9 +1,7 @@
 <!doctype html>
 @php
-  $returnStoryId = request()->query('story_id');
-  $editReturnUrl = filled($returnStoryId)
-      ? route('admin.stories.show', ['storyId' => $returnStoryId])
-      : url('/admin/story-management');
+  // Real page since D-73 (StoryPageController@edit gives $story, $page, $illustrationUrl, $audioUrls).
+  $editReturnUrl = route('admin.stories.show', ['storyId' => $story->story_id]);
 @endphp
 <html lang="id">
 <head>
@@ -194,6 +192,20 @@
           <p class="text-slate-500 text-[13.5px]">Ubah konten pada halaman ini sesuai kebutuhan.</p>
         </div>
 
+        @if ($errors->any())
+          <div class="rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-600 mt-6" role="alert">
+            @foreach ($errors->all() as $error)
+              <p>{{ $error }}</p>
+            @endforeach
+          </div>
+        @endif
+
+        {{-- The fields below belong to this form through their form="editPageForm" attribute (D-73). --}}
+        <form id="editPageForm" action="{{ route('admin.story-pages.update', ['storyId' => $story->story_id, 'pageId' => $page->page_id]) }}" method="POST" enctype="multipart/form-data" class="hidden">
+          @csrf
+          @method('PUT')
+        </form>
+
         <!-- Form Container -->
         <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8 mt-6 flex flex-col gap-8">
           
@@ -202,7 +214,7 @@
             <label class="block text-[13.5px] font-bold text-[#0F172A] mb-2">
               Urutan Halaman <span class="text-red-500">*</span>
             </label>
-            <input type="text" value="3" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
+            <input type="number" name="page_number" form="editPageForm" min="1" max="12" value="{{ old('page_number', $page->page_number) }}" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
             <p class="text-[12px] font-medium text-slate-400 mt-2">
               Masukkan nomor halaman sesuai dengan alur cerita. (Contoh: 1, 2, 3, 4, ...)
             </p>
@@ -216,8 +228,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
               <!-- Preview Image -->
               <div class="bg-slate-50 border border-slate-200 rounded-[16px] h-[220px] flex items-center justify-center relative overflow-hidden group">
-                <span class="text-slate-400 text-[13.5px] font-medium" id="previewText">Pratinjau Ilustrasi Cerita Halaman 3</span>
-                <img id="imagePreview" src="#" alt="Preview" class="absolute inset-0 w-full h-full object-cover hidden">
+                <span class="text-slate-400 text-[13.5px] font-medium {{ $illustrationUrl ? 'hidden' : '' }}" id="previewText">Pratinjau Ilustrasi Cerita Halaman {{ $page->page_number }}</span>
+                <img id="imagePreview" src="{{ $illustrationUrl ?: '#' }}" alt="Ilustrasi halaman {{ $page->page_number }}" class="absolute inset-0 w-full h-full object-cover {{ $illustrationUrl ? '' : 'hidden' }}">
                 
                 <button type="button" onclick="openDeleteImageModal()" class="absolute bottom-3 right-3 w-8 h-8 bg-white border border-slate-200 rounded-[8px] flex items-center justify-center text-slate-400 hover:text-red-500 hover:border-red-200 shadow-sm transition z-10">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
@@ -240,7 +252,7 @@
                 </button>
 
                 <!-- Input file tersembunyi -->
-                <input type="file" id="imageFileInput" class="hidden" accept="image/png, image/jpeg, image/jpg">
+                <input type="file" id="imageFileInput" name="illustration" form="editPageForm" class="hidden" accept="image/png, image/jpeg, image/jpg">
               </div>
             </div>
           </div>
@@ -254,7 +266,7 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Bali <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksBali" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil ngajak buaya melali ngantos ka tengah kali.</textarea>
+                <textarea id="teksBali" name="balinese_text" form="editPageForm" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('balinese_text', $page->balinese_text) }}</textarea>
                 <div class="flex justify-end mt-1">
                   <span id="countBali" class="text-[11.5px] font-bold text-slate-400">49/5000</span>
                 </div>
@@ -300,8 +312,8 @@
                       <span id="audioBaliName">Ganti Audio</span>
                     </button>
                     <!-- Audio Elements Input -->
-                    <input type="file" id="audioBaliInput" class="hidden" accept=".mp3, .wav">
-                    <audio id="audioElementBali" class="hidden"></audio>
+                    <input type="file" id="audioBaliInput" name="balinese_audio" form="editPageForm" class="hidden" accept=".mp3, .wav">
+                    <audio id="audioElementBali" class="hidden" @if ($audioUrls['Bali']) src="{{ $audioUrls['Bali'] }}" preload="metadata" @endif></audio>
                     <span class="text-[10.5px] font-medium text-slate-400">Format: MP3, WAV (Maks. 5 MB)</span>
                   </div>
                 </div>
@@ -318,7 +330,7 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Indonesia <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksIndo" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil mengajak buaya berjalan hingga ke tengah sungai.</textarea>
+                <textarea id="teksIndo" name="indonesian_text" form="editPageForm" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('indonesian_text', $page->indonesian_text) }}</textarea>
                 <div class="flex justify-end mt-1">
                   <span id="countIndo" class="text-[11.5px] font-bold text-slate-400">52/5000</span>
                 </div>
@@ -362,8 +374,8 @@
                       <span id="audioIndoName">Ganti Audio</span>
                     </button>
                     <!-- Audio Elements Input -->
-                    <input type="file" id="audioIndoInput" class="hidden" accept=".mp3, .wav">
-                    <audio id="audioElementIndo" class="hidden"></audio>
+                    <input type="file" id="audioIndoInput" name="indonesian_audio" form="editPageForm" class="hidden" accept=".mp3, .wav">
+                    <audio id="audioElementIndo" class="hidden" @if ($audioUrls['Indo']) src="{{ $audioUrls['Indo'] }}" preload="metadata" @endif></audio>
                     <span class="text-[10.5px] font-medium text-slate-400">Format: MP3, WAV (Maks. 5 MB)</span>
                   </div>
                 </div>
@@ -380,7 +392,7 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   English Text <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksEng" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>The deer invited the crocodile to walk to the middle of the river.</textarea>
+                <textarea id="teksEng" name="english_text" form="editPageForm" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('english_text', $page->english_text) }}</textarea>
                 <div class="flex justify-end mt-1">
                   <span id="countEng" class="text-[11.5px] font-bold text-slate-400">66/5000</span>
                 </div>
@@ -424,8 +436,8 @@
                       <span id="audioEngName">Ganti Audio</span>
                     </button>
                     <!-- Audio Elements Input -->
-                    <input type="file" id="audioEngInput" class="hidden" accept=".mp3, .wav">
-                    <audio id="audioElementEng" class="hidden"></audio>
+                    <input type="file" id="audioEngInput" name="english_audio" form="editPageForm" class="hidden" accept=".mp3, .wav">
+                    <audio id="audioElementEng" class="hidden" @if ($audioUrls['Eng']) src="{{ $audioUrls['Eng'] }}" preload="metadata" @endif></audio>
                     <span class="text-[10.5px] font-medium text-slate-400">Format: MP3, WAV (Maks. 5 MB)</span>
                   </div>
                 </div>
@@ -589,8 +601,18 @@
       }
     }
 
+    // Hapus on the picture only clears the preview: a page always needs a picture (D-73).
+    let imageRemoved = false;
+
     function confirmSave() {
-      window.location.href = @json($editReturnUrl);
+      const fileChosen = imageFileInput && imageFileInput.files && imageFileInput.files.length > 0;
+      if (imageRemoved && !fileChosen) {
+        closeSaveModal();
+        imageUploadText.textContent = 'Pilih gambar baru sebelum menyimpan.';
+        imageUploadText.classList.add('text-red-500');
+        return;
+      }
+      document.getElementById('editPageForm').submit();
     }
 
     // --- Script Modal Hapus Gambar ---
@@ -629,6 +651,8 @@
       document.getElementById('imagePreview').classList.add('hidden');
       document.getElementById('imagePreview').src = "#";
       document.getElementById('previewText').classList.remove('hidden');
+      imageFileInput.value = '';
+      imageRemoved = true;
       closeDeleteImageModal();
     }
 
@@ -652,7 +676,13 @@
             imagePreview.src = e.target.result;
             imagePreview.classList.remove('hidden');
             previewText.classList.add('hidden');
-            imageUploadText.innerHTML = `File terpilih: <span class="font-normal text-slate-500">${file.name}</span>`;
+            imageUploadText.classList.remove('text-red-500');
+            imageUploadText.textContent = '';
+            imageUploadText.append('File terpilih: ');
+            const fileName = document.createElement('span');
+            fileName.className = 'font-normal text-slate-500';
+            fileName.textContent = file.name;
+            imageUploadText.append(fileName);
           }
           reader.readAsDataURL(file);
         }

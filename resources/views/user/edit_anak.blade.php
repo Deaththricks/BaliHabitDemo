@@ -236,7 +236,7 @@
           {{-- Nama panjang dipotong dengan "…" supaya judul tetap satu baris --}}
           <h3 class="text-xl font-extrabold text-[#1F2937] mb-2 truncate" title="Hapus Profil {{ $child->name }}?">Hapus Profil {{ $child->name }}?</h3>
           <p class="text-sm text-slate-500 leading-relaxed mb-8">
-            Tindakan ini tidak dapat dibatalkan. Seluruh riwayat cerita dan <i>progress</i> belajar anak akan terhapus secara permanen.
+            Profil anak akan disembunyikan dari halaman Anda. Riwayat belajarnya tetap tersimpan. Hubungi admin untuk mengaktifkan kembali profil ini.
           </p>
         </div>
 

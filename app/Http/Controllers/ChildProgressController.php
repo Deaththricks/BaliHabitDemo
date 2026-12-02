@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Child;
 use App\Models\Story;
 use App\Support\ActivityLog;
-use App\Support\MissionRewards;
+use App\Support\BadgePopup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -133,18 +133,27 @@ class ChildProgressController extends Controller
 
         $noProgress = ['reflections_done' => 0, 'reflections_total' => 0, 'missions_done' => 0, 'missions_total' => 0, 'last_read' => null];
 
-        // Published stories, same list as Story Management's StoryCatalogController.
+        // Published stories, same list as Story Management's StoryCatalogController, with
+        // their page count: a story without pages opens the "sedang dalam pengembangan" popup.
         $stories = $this->publishedStories()
+            ->withCount('pages')
             ->orderBy('story_order')
             ->orderBy('title')
             ->get();
+
+        // "Baca Lagi" once the kid finished reading a story (story_progress.read_count, D-28).
+        $readCounts = DB::table('story_progress')->where('child_id', $id)->pluck('read_count', 'story_id');
 
         $totalStars = Child::starTotals([$id])[$id] ?? 0;
 
         // Sent back from a story page that was opened without picking a story (D-31).
         $showPickStoryPopup = (bool) session('pick_story_first');
+        // Sent back from the Baca page of a story that has no pages yet.
+        $showStoryUnavailablePopup = (bool) session('story_unavailable');
+        // Badges this kid got but hasn't seen yet, from Misi or an admin save: "Lencana Baru!" once (D-90).
+        $newBadges = BadgePopup::take($id);
 
-        return view('user.belajar_bersama', compact('child', 'stories', 'storyProgress', 'noProgress', 'totalStars', 'showPickStoryPopup'));
+        return view('user.belajar_bersama', compact('child', 'stories', 'storyProgress', 'noProgress', 'totalStars', 'readCounts', 'showPickStoryPopup', 'showStoryUnavailablePopup', 'newBadges'));
     }
 
     /**
@@ -186,7 +195,10 @@ class ChildProgressController extends Controller
                 'audioEng' => $storageUrl($page->english_audio),
             ])
             ->values();
-        abort_if($storyPages->isEmpty(), 404, 'Cerita ini belum memiliki halaman baca.');
+        if ($storyPages->isEmpty()) {
+            // No pages yet: back to Belajar Bersama with the "sedang dalam pengembangan" popup.
+            return redirect()->route('children.learn')->with('story_unavailable', true);
+        }
 
         $readTicket = Str::random(40);
         $tickets = collect(session(self::READ_TICKETS_KEY, []))
@@ -406,7 +418,7 @@ class ChildProgressController extends Controller
         return view('user.rekap_cerita', [
             'child' => $child,
             'showFullPopup' => $showFullPopup,
-            'newBadges' => MissionRewards::takeNewBadges($childId),
+            'newBadges' => BadgePopup::take($childId), // "Lencana Baru!" popup, once (D-47, D-90)
             'readCount' => $readCount,
             'storyFinished' => $storyFinished,
             'storyId' => $storyId, // "Coba Lagi" opens this story's Baca page again

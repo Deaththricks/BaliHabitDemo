@@ -87,7 +87,8 @@
         Adegan 1: Tegalan Yang Asri
       </div>
 
-      <button class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm text-[#1F2937] text-[11px] md:text-xs font-bold px-3 py-2 rounded-full flex items-center gap-1.5 shadow-md hover:bg-gray-50 transition cursor-pointer">
+      {{-- Perbesar (D-76): opens the page's picture full screen; hidden when the page has none --}}
+      <button type="button" id="btn-zoom" onclick="openZoom()" class="absolute bottom-4 right-4 bg-white/95 backdrop-blur-sm text-[#1F2937] text-[11px] md:text-xs font-bold px-3 py-2 rounded-full flex items-center gap-1.5 shadow-md hover:bg-gray-50 transition cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6" /></svg>
         Perbesar
       </button>
@@ -305,6 +306,15 @@
   @endif
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <!-- ================= GAMBAR DIPERBESAR (D-76) =================
+       Tutup dengan tombol ✕, klik di luar gambar, atau tombol Esc. -->
+  <div id="zoom-popup" role="dialog" aria-modal="true" aria-label="Ilustrasi diperbesar" onclick="if (event.target === this) closeZoom()" class="hidden fixed inset-0 z-[70] bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center" style="background-color: rgba(15, 23, 42, 0.9)">
+    <img id="zoom-image" src="" alt="Ilustrasi halaman cerita" class="rounded-2xl shadow-2xl" style="max-width: 100%; max-height: 100%; object-fit: contain">
+    <button type="button" onclick="closeZoom()" aria-label="Tutup" class="absolute top-4 right-4 w-10 h-10 bg-white/95 text-[#1F2937] rounded-full flex items-center justify-center shadow-md hover:bg-gray-50 transition cursor-pointer">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+    </button>
+  </div>
+
   <!-- Halaman cerita dari database (Story Management), lihat ChildProgressController::readingPage -->
   <script>window.storyPages = @json($storyPages);</script>
   <script src="{{ asset('assets/js/halaman_baca.js') }}"></script>

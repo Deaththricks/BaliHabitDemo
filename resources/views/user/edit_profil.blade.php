@@ -65,6 +65,11 @@
         </p>
       </div>
 
+      {{-- e.g. right after a Google sign-up: "Pilih Ayah atau Ibu, lalu simpan." (D-85) --}}
+      @if (session('status'))
+        <p class="bg-emerald-50 border border-emerald-100 text-[#10B981] text-xs font-bold rounded-xl px-4 py-3 mb-6">{{ session('status') }}</p>
+      @endif
+
       <!-- Area Ubah Foto -->
       <div class="flex flex-col items-center justify-center mb-8">
         <!-- Input file tersembunyi untuk membuka penyimpanan lokal -->
@@ -107,6 +112,29 @@
           </label>
           <input type="text" id="inputNamaLengkap" name="nama_lengkap" value="{{ old('nama_lengkap', auth()->user()->name) }}" required maxlength="100" class="w-full {{ $errors->has('nama_lengkap') ? 'bg-red-50 border-red-200' : 'bg-white border-gray-200' }} border rounded-xl px-4 py-3.5 text-sm text-slate-800 font-medium focus:outline-none focus:border-[#10B981] focus:ring-1 focus:ring-[#10B981] transition shadow-sm">
           <p id="err-nama_lengkap" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('nama_lengkap') ? '' : 'hidden' }}">{{ $errors->first('nama_lengkap') }}</p>
+        </div>
+
+        <!-- Ayah / Ibu (D-75): the same choice as sign-up (D-59); older accounts pick it here -->
+        <div>
+          <label class="block text-sm font-bold text-[#1F2937] mb-2">
+            Saya adalah <span class="text-red-500">*</span>
+          </label>
+          <div class="flex gap-2.5">
+            @foreach (['male' => 'Ayah', 'female' => 'Ibu'] as $value => $label)
+              <label class="flex-1 relative cursor-pointer group">
+                <input type="radio" name="gender" value="{{ $value }}" class="peer sr-only" @checked(old('gender', auth()->user()->gender) === $value)>
+                <div class="border border-gray-200 bg-white rounded-xl p-2.5 flex items-center justify-center gap-2 transition hover:bg-gray-50 shadow-sm peer-checked:border-[#10B981] peer-checked:bg-emerald-50 peer-checked:[&_.bulatan]:border-[#10B981] peer-checked:[&_.bulatan]:bg-[#10B981] peer-checked:[&_svg]:block peer-checked:[&_span]:text-[#10B981]">
+                  <div class="bulatan w-4 h-4 rounded-full border-2 border-gray-300 flex items-center justify-center transition-all bg-white">
+                    <svg class="w-2.5 h-2.5 text-white hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                    </svg>
+                  </div>
+                  <span class="text-xs md:text-sm font-semibold text-slate-700 transition-colors">{{ $label }}</span>
+                </div>
+              </label>
+            @endforeach
+          </div>
+          <p id="err-gender" class="text-xs text-red-500 mt-1 font-medium {{ $errors->has('gender') ? '' : 'hidden' }}">{{ $errors->first('gender') }}</p>
         </div>
 
         <!-- Input Email -->
@@ -356,14 +384,27 @@
       if (inputNama.value.trim() !== '') setNamaError('');
     });
 
-    // Modal Konfirmasi Simpan (hanya muncul jika nama sudah diisi)
+    // Ayah / Ibu wajib dipilih (D-75): pesan merah hilang begitu salah satu dipilih
+    const errGender = document.getElementById('err-gender');
+    document.querySelectorAll('input[name="gender"]').forEach(function (radio) {
+      radio.addEventListener('change', function () { errGender.classList.add('hidden'); });
+    });
+
+    // Modal Konfirmasi Simpan (hanya muncul jika nama sudah diisi dan Ayah/Ibu dipilih)
     document.getElementById('formEditProfil').addEventListener('submit', function(e) {
       e.preventDefault();
+      let valid = true;
+      if (!document.querySelector('input[name="gender"]:checked')) {
+        errGender.textContent = 'Pilih Ayah atau Ibu.';
+        errGender.classList.remove('hidden');
+        valid = false;
+      }
       if (inputNama.value.trim() === '') {
         setNamaError('Nama lengkap wajib diisi.');
         inputNama.focus();
-        return;
+        valid = false;
       }
+      if (!valid) return;
       toggleSaveModal(true);
     });
 

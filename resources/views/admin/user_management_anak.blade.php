@@ -309,8 +309,9 @@
             <div>
               <div class="flex items-center gap-2 mb-1">
                 <h3 class="text-[19px] font-extrabold text-[#0F172A] tracking-tight">Detail Anak</h3>
-                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-[#10B981] text-[11px] font-bold">
-                  <div class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></div> Terdaftar
+                {{-- Green "Terdaftar" for active kids, grey "Nonaktif" for hidden ones (the script switches it) --}}
+                <span id="modalAnakChip" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-100 text-[#10B981] text-[11px] font-bold">
+                  <div id="modalAnakChipDot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></div> <span id="modalAnakChipText">Terdaftar</span>
                 </span>
               </div>
               <p class="text-[12.5px] text-slate-500 font-medium">Informasi lengkap profil dan capaian belajar anak.</p>
@@ -568,6 +569,13 @@
               document.getElementById(dotId).classList.toggle('bg-slate-300', !anak.aktif);
               document.getElementById(labelId).innerText = anak.aktif ? 'Aktif' : 'Nonaktif';
             });
+          // Chip next to "Detail Anak": green "Terdaftar", or grey "Nonaktif"
+          const chip = document.getElementById('modalAnakChip');
+          ['bg-emerald-50', 'border-emerald-100', 'text-[#10B981]'].forEach(c => chip.classList.toggle(c, anak.aktif));
+          ['bg-slate-100', 'border-slate-200', 'text-slate-500'].forEach(c => chip.classList.toggle(c, !anak.aktif));
+          document.getElementById('modalAnakChipDot').classList.toggle('bg-[#10B981]', anak.aktif);
+          document.getElementById('modalAnakChipDot').classList.toggle('bg-slate-300', !anak.aktif);
+          document.getElementById('modalAnakChipText').innerText = anak.aktif ? 'Terdaftar' : 'Nonaktif';
           const sejak = document.getElementById('modalAnakStatusSejak');
           sejak.innerText = anak.nonaktifSejak ? `sejak ${anak.nonaktifSejak}` : '';
           sejak.classList.toggle('hidden', anak.aktif);

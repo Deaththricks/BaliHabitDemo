@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\AdminPasswordOtpController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordOtpController;
 use App\Http\Controllers\Auth\RegisteredUserController;
@@ -38,6 +39,12 @@ Route::view('/login', 'user.login')->name('login');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('login.store');
+
+/* Masuk dengan Google, parents only (D-85, Laravel Socialite) */
+Route::middleware('throttle:10,1,google')->group(function () {
+    Route::get('/auth/google', [AuthenticatedSessionController::class, 'googleRedirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [AuthenticatedSessionController::class, 'googleCallback'])->name('google.callback');
+});
 
 Route::view('/registrasi', 'user.registrasi')->name('register');
 Route::post('/register', [RegisteredUserController::class, 'store'])
@@ -107,9 +114,17 @@ Route::post('/admin/login', [
     ->middleware('throttle:10,1')
     ->name('admin.login.store');
 
-/* Halaman lupa sandi Admin */
-Route::view('/admin/lupa-sandi', 'admin.lupa_sandi_admin')
-    ->name('admin.password.request');
+/* Lupa Sandi Admin (D-72): kode OTP 6 angka lewat email, hanya untuk admin di ADMIN_EMAILS */
+Route::middleware('cache.headers:no_store;private')->prefix('admin')->group(function () {
+    Route::post('/lupa-sandi/kirim', [AdminPasswordOtpController::class, 'send'])
+        ->middleware('throttle:10,1,admin-lupa-sandi')
+        ->name('admin.password.otp.send');
+    Route::get('/lupa-sandi', [AdminPasswordOtpController::class, 'show'])->name('admin.password.request');
+    Route::post('/lupa-sandi/verifikasi', [AdminPasswordOtpController::class, 'verify'])
+        ->middleware('throttle:10,1,admin-lupa-sandi')
+        ->name('admin.password.otp.verify');
+    Route::put('/lupa-sandi', [AdminPasswordOtpController::class, 'reset'])->name('admin.password.otp.reset');
+});
 
 
 /* Seluruh halaman manajemen Admin memerlukan role admin */
@@ -178,7 +193,10 @@ Route::prefix('admin')->middleware([EnsureUserRole::class . ':admin', 'cache.hea
     // Delete several pages at once; at least 5 must remain (folder's rule, D-69)
     Route::delete('/detail-cerita/{storyId}/halaman', [StoryPageController::class, 'bulkDestroy'])
         ->name('admin.story-pages.bulk-destroy');
-    Route::view('/edit-halaman-cerita', 'admin.edit_halaman_cerita');
+    // Edit Halaman Cerita (D-73): ?story_id=...&page_id=... from Detail Cerita
+    Route::get('/edit-halaman-cerita', [StoryPageController::class, 'edit'])->name('admin.story-pages.edit');
+    Route::put('/edit-halaman-cerita/{storyId}/{pageId}', [StoryPageController::class, 'update'])
+        ->whereNumber('pageId')->name('admin.story-pages.update');
 
     /*
     | REFLEKSI MANAGEMENT (D-35, D-36)

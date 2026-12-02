@@ -155,7 +155,8 @@
 
           <!-- Lupa Sandi (no "Ingat sesi saya" for admins, D-58) -->
           <div class="flex items-center justify-end mt-1 mb-3">
-            <a href="{{ url('/admin/lupa-sandi') }}" class="text-[12.5px] font-bold text-[#10B981] hover:text-[#059669] hover:underline transition">Lupa Sandi?</a>
+            {{-- Sends a code to the admin email typed above (D-72) --}}
+            <button type="button" id="lupaSandiBtn" class="text-[12.5px] font-bold text-[#10B981] hover:text-[#059669] hover:underline transition cursor-pointer">Lupa Sandi?</button>
           </div>
 
           <!-- Tombol Aksi (Masuk ke Dashboard) -->
@@ -166,6 +167,12 @@
             </svg>
           </button>
 
+        </form>
+
+        {{-- "Lupa Sandi?" (D-72): only the typed email is sent, never the password box --}}
+        <form id="lupaSandiForm" action="{{ route('admin.password.otp.send') }}" method="POST" class="hidden">
+          @csrf
+          <input type="hidden" name="email" id="lupaSandiEmail">
         </form>
       </div>
 
@@ -290,6 +297,31 @@
       if (isValid) {
         HTMLFormElement.prototype.submit.call(this);
       }
+    });
+
+    // Lupa Sandi (D-72): kode OTP dikirim ke email admin yang diketik di atas
+    document.getElementById('lupaSandiBtn').addEventListener('click', function () {
+      document.querySelectorAll('.error-msg').forEach(function (el) {
+        el.classList.add('hidden');
+      });
+
+      const emailInput = document.getElementById('email');
+      const email = emailInput.value.trim();
+      const errEmail = document.getElementById('err-email');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (email === "" || !emailRegex.test(email)) {
+        errEmail.innerText = email === ""
+          ? "Isi email administrator dulu, lalu tekan Lupa Sandi?"
+          : "Format email tidak valid.";
+        errEmail.classList.remove('hidden');
+        emailInput.focus();
+        return;
+      }
+
+      this.disabled = true; // no double send
+      document.getElementById('lupaSandiEmail').value = email;
+      document.getElementById('lupaSandiForm').submit();
     });
   </script>
 

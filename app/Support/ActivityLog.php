@@ -80,12 +80,15 @@ class ActivityLog
                 ->whereColumn('ans.reflection_attempt_id', 'a.reflection_attempt_id')
                 ->selectRaw('COALESCE(SUM(ans.answer = r.answer), 0)')),
 
-            // Child earned a badge.
+            // Child earned a badge. Kids who got the same badge at the same moment (an admin
+            // saving a badge gives it to everyone at once, D-46) make ONE line (D-78):
+            // "X anak mendapatkan lencana ...". Nonaktif kids may be counted.
             DB::table('child_badges')
                 ->join('children', 'children.child_id', '=', 'child_badges.child_id')
                 ->join('badges', 'badges.badge_id', '=', 'child_badges.badge_id')
-                ->select(['children.name', 'children.profile_picture as photo', 'child_badges.earned_at as time', 'badges.name as subject'])
-                ->selectRaw("'badge' as type, NULL as done, NULL as total"),
+                ->groupBy('child_badges.badge_id', 'badges.name', 'child_badges.earned_at')
+                ->select(['badges.name as subject', 'child_badges.earned_at as time'])
+                ->selectRaw("MIN(children.name) as name, MIN(children.profile_picture) as photo, 'badge' as type, NULL as done, COUNT(*) as total"),
         ];
 
         return collect($queries)
@@ -94,13 +97,15 @@ class ActivityLog
             ->take($limit)
             ->map(function (object $event) {
                 $role = in_array($event->type, ['register', 'child_added', 'child_edited', 'child_deleted'], true) ? self::PARENT : self::CHILD;
+                // Several kids at once (D-78): "12 anak", no single photo, the count as initial.
+                $group = $event->type === 'badge' && (int) $event->total > 1;
 
                 return [
-                    'name' => $event->name,
+                    'name' => $group ? "{$event->total} anak" : $event->name,
                     'role' => $role,
-                    'initial' => User::initialsOf($event->name),
+                    'initial' => $group ? ((int) $event->total > 99 ? '99+' : (string) $event->total) : User::initialsOf($event->name),
                     // Profile photo of the person (parent or child), or null: the page shows the initial.
-                    'photo' => $event->photo ? asset('storage/'.$event->photo) : null,
+                    'photo' => ! $group && $event->photo ? asset('storage/'.$event->photo) : null,
                     'action' => self::describe($event),
                     'time' => self::timeLabel(Carbon::parse($event->time)),
                     'colorClass' => self::COLORS[$role],

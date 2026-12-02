@@ -127,6 +127,9 @@ let currentPage = 0;
         illustrationContainer.style.backgroundImage = 'none';
         defaultSvg.style.display = 'block';
       }
+      // "Perbesar" only when the page has a picture (D-76)
+      const zoomButton = document.getElementById('btn-zoom');
+      if (zoomButton) zoomButton.style.display = currentData.image ? 'flex' : 'none';
 
       document.getElementById('page-indicator-text').innerText = `${currentPage + 1}/${storyData.length}`;
 
@@ -186,3 +189,19 @@ let currentPage = 0;
     }
 
     updatePage();
+
+// --- PERBESAR GAMBAR (D-76): the current page's picture full screen ---
+function openZoom() {
+  const data = storyData[currentPage];
+  if (!data || !data.image) return;
+  document.getElementById('zoom-image').src = data.image;
+  document.getElementById('zoom-popup').classList.remove('hidden');
+}
+
+function closeZoom() {
+  document.getElementById('zoom-popup').classList.add('hidden');
+}
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeZoom();
+});

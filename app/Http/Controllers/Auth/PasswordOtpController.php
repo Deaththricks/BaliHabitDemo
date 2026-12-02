@@ -18,25 +18,30 @@ use Illuminate\View\View;
 use Throwable;
 
 /**
- * Parent "Lupa Sandi" with a 6-digit code by email (D-61).
+ * Parent "Lupa Sandi" with a 6-digit code by email (D-61). The admin one
+ * (AdminPasswordOtpController, D-72) reuses all of this and only changes the
+ * protected "who/where" methods at the bottom.
  *
  * 1. send(): "Lupa Sandi?" on Masuk uses the email typed there; on Ubah Sandi it uses the
- *    logged-in parent's email. The code only ever goes to the email saved on a parent
- *    account. It is stored scrambled (Hash) in Laravel's password_reset_tokens table,
- *    one row per email; the real code exists only in the email.
+ *    logged-in parent's email. The code only ever goes to the email saved on an account
+ *    of the right kind. It is stored scrambled (Hash) in Laravel's password_reset_tokens
+ *    table, one row per email; the real code exists only in the email.
  * 2. verify(): the code must match, be under CODE_MINUTES old, and works once.
  *    MAX_WRONG wrong tries make it invalid.
- * 3. reset(): saves the new password and logs the parent out on every device.
+ * 3. reset(): saves the new password and logs the account out on every device.
  *
  * Which email is being reset is kept in the session (SESSION_KEY); the page only shows it
- * masked, with a random number of stars. An email without a parent account looks the same
- * on screen but gets no email, so the page never tells strangers who has an account.
+ * masked, with a random number of stars. An email without a matching account looks the
+ * same on screen but gets no email, so the page never tells strangers who has an account.
  * Limits per email: one code per RESEND_SECONDS and MAX_CODES_PER_HOUR an hour, counted
  * with Laravel's rate limiter (the cache table, like Bantuan's limit).
  */
 class PasswordOtpController extends Controller
 {
-    private const SESSION_KEY = 'password_otp';
+    protected const SESSION_KEY = 'password_otp';
+
+    /** Start of the rate-limiter keys, so parent and admin counts never mix. */
+    protected const LIMITER_PREFIX = 'password-otp';
 
     private const CODE_MINUTES = 10;
 
@@ -49,11 +54,11 @@ class PasswordOtpController extends Controller
     /** "Lupa Sandi?" and "Kirim Ulang OTP": sends a new code, then opens the code page. */
     public function send(Request $request): RedirectResponse
     {
-        $state = $request->session()->get(self::SESSION_KEY);
-        $user = $request->user();
+        $state = $request->session()->get(static::SESSION_KEY);
+        $loggedInEmail = $this->loggedInEmail($request);
 
-        if ($user?->role === 'parent') {
-            $email = $user->email;
+        if ($loggedInEmail !== null) {
+            $email = $loggedInEmail;
             $from = 'ubah-sandi';
         } elseif ($request->boolean('resend') && $state) {
             $email = $state['email'];
@@ -70,27 +75,28 @@ class PasswordOtpController extends Controller
         }
         $email = strtolower(trim($email));
         $again = $state !== null && $state['email'] === $email;
-        $key = self::limiterKey($email);
+        $resendKey = $this->limiterKey('resend', $email);
+        $hourKey = $this->limiterKey('hour', $email);
 
-        if (RateLimiter::tooManyAttempts('password-otp-resend:'.$key, 1)) {
+        if (RateLimiter::tooManyAttempts($resendKey, 1)) {
             $this->remember($request, $email, $from, $again ? $state['masked'] : null);
-            $seconds = max(1, RateLimiter::availableIn('password-otp-resend:'.$key));
+            $seconds = max(1, RateLimiter::availableIn($resendKey));
 
-            return redirect()->route('password.request')
+            return $this->toCodePage()
                 ->with('status', "Kode OTP sudah dikirim. Kode baru bisa diminta lagi dalam {$seconds} detik.");
         }
-        if (RateLimiter::tooManyAttempts('password-otp-hour:'.$key, self::MAX_CODES_PER_HOUR)) {
+        if (RateLimiter::tooManyAttempts($hourKey, self::MAX_CODES_PER_HOUR)) {
             $this->remember($request, $email, $from, $again ? $state['masked'] : null);
-            $minutes = max(1, (int) ceil(RateLimiter::availableIn('password-otp-hour:'.$key) / 60));
+            $minutes = max(1, (int) ceil(RateLimiter::availableIn($hourKey) / 60));
 
-            return redirect()->route('password.request')
+            return $this->toCodePage()
                 ->withErrors(['otp' => "Terlalu banyak permintaan kode untuk email ini. Coba lagi dalam {$minutes} menit."]);
         }
-        RateLimiter::hit('password-otp-resend:'.$key, self::RESEND_SECONDS);
-        RateLimiter::hit('password-otp-hour:'.$key, 3600);
+        RateLimiter::hit($resendKey, self::RESEND_SECONDS);
+        RateLimiter::hit($hourKey, 3600);
 
-        $parent = User::query()->where('email', $email)->where('role', 'parent')->first();
-        if ($parent) {
+        $account = $this->account($email);
+        if ($account) {
             $code = sprintf('%06d', random_int(0, 999999));   // secure random, e.g. 048213
             DB::table('password_reset_tokens')->updateOrInsert(
                 ['email' => $email],
@@ -98,22 +104,22 @@ class PasswordOtpController extends Controller
             );
 
             try {
-                Mail::to($parent->email)->send(new PasswordOtpMail($parent->name, $code, self::CODE_MINUTES));
+                Mail::to($account->email)->send(new PasswordOtpMail($account->name, $code, self::CODE_MINUTES));
             } catch (Throwable $e) {
                 report($e);
                 DB::table('password_reset_tokens')->where('email', $email)->delete();
-                RateLimiter::clear('password-otp-resend:'.$key);   // they may try again right away
+                RateLimiter::clear($resendKey);   // they may try again right away
                 $this->remember($request, $email, $from, $again ? $state['masked'] : null);
 
-                return redirect()->route('password.request')
+                return $this->toCodePage()
                     ->withErrors(['otp' => 'Kode gagal dikirim. Coba lagi nanti.']);
             }
         }
 
-        RateLimiter::clear('password-otp-wrong:'.$key);   // a new code gets MAX_WRONG fresh tries
+        RateLimiter::clear($this->limiterKey('wrong', $email));   // a new code gets MAX_WRONG fresh tries
         $this->remember($request, $email, $from, null);
 
-        $redirect = redirect()->route('password.request');
+        $redirect = $this->toCodePage();
 
         return $again
             ? $redirect->with('status', $from === 'login'
@@ -125,26 +131,26 @@ class PasswordOtpController extends Controller
     /** The code page: step 2 (type the code) or step 3 (new password). */
     public function show(Request $request): View|RedirectResponse
     {
-        $state = $request->session()->get(self::SESSION_KEY);
+        $state = $request->session()->get(static::SESSION_KEY);
         if ($state === null) {
             return $this->noResetInProgress($request);
         }
 
         if ($state['verified_at'] !== null && ! self::stillVerified($state)) {
             $state['verified_at'] = null;
-            $request->session()->put(self::SESSION_KEY, $state);
+            $request->session()->put(static::SESSION_KEY, $state);
 
-            return redirect()->route('password.request')
+            return $this->toCodePage()
                 ->withErrors(['otp' => 'Waktu untuk membuat kata sandi baru sudah habis. Tekan Kirim Ulang OTP untuk kode baru.']);
         }
 
-        $resendKey = 'password-otp-resend:'.self::limiterKey($state['email']);
+        $resendKey = $this->limiterKey('resend', $state['email']);
 
-        return view('user.lupa_sandi', [
+        return view($this->pageView(), [
             'step' => $state['verified_at'] !== null ? 3 : 2,
             'maskedEmail' => $state['masked'],
             'fromLogin' => $state['from'] === 'login',
-            'backUrl' => $state['from'] === 'login' ? route('login') : url('/ubah-sandi'),
+            'backUrl' => $this->backUrl($state['from']),
             'resendWait' => RateLimiter::tooManyAttempts($resendKey, 1) ? RateLimiter::availableIn($resendKey) : 0,
         ]);
     }
@@ -152,12 +158,12 @@ class PasswordOtpController extends Controller
     /** Step 2: checks the typed code. */
     public function verify(Request $request): RedirectResponse
     {
-        $state = $request->session()->get(self::SESSION_KEY);
+        $state = $request->session()->get(static::SESSION_KEY);
         if ($state === null) {
             return $this->noResetInProgress($request);
         }
         if ($state['verified_at'] !== null) {
-            return redirect()->route('password.request');
+            return $this->toCodePage();
         }
 
         $otp = $request->validate([
@@ -168,11 +174,11 @@ class PasswordOtpController extends Controller
         ])['otp'];
 
         $email = $state['email'];
-        $wrongKey = 'password-otp-wrong:'.self::limiterKey($email);
+        $wrongKey = $this->limiterKey('wrong', $email);
         $usedUp = 'Kode salah '.self::MAX_WRONG.' kali, jadi kode ini tidak berlaku lagi. Tekan Kirim Ulang OTP untuk kode baru.';
 
         if (RateLimiter::tooManyAttempts($wrongKey, self::MAX_WRONG)) {
-            return redirect()->route('password.request')->withErrors(['otp' => $usedUp]);
+            return $this->toCodePage()->withErrors(['otp' => $usedUp]);
         }
 
         $row = DB::table('password_reset_tokens')->where('email', $email)->first();
@@ -182,80 +188,119 @@ class PasswordOtpController extends Controller
             DB::table('password_reset_tokens')->where('email', $email)->delete();   // a code works once
             RateLimiter::clear($wrongKey);
             $state['verified_at'] = now()->getTimestamp();
-            $request->session()->put(self::SESSION_KEY, $state);
+            $request->session()->put(static::SESSION_KEY, $state);
 
-            return redirect()->route('password.request');
+            return $this->toCodePage();
         }
 
         // Wrong, too old, or no code at all (also for emails without an account): the same answer.
         RateLimiter::hit($wrongKey, self::CODE_MINUTES * 60);
         $left = self::MAX_WRONG - RateLimiter::attempts($wrongKey);
         if ($left > 0) {
-            return redirect()->route('password.request')
+            return $this->toCodePage()
                 ->withErrors(['otp' => "Kode salah atau sudah tidak berlaku. Sisa percobaan: {$left}."]);
         }
 
         DB::table('password_reset_tokens')->where('email', $email)->delete();
 
-        return redirect()->route('password.request')->withErrors(['otp' => $usedUp]);
+        return $this->toCodePage()->withErrors(['otp' => $usedUp]);
     }
 
     /** Step 3: saves the new password, then everyone using this account must log in again. */
     public function reset(Request $request): RedirectResponse
     {
-        $state = $request->session()->get(self::SESSION_KEY);
+        $state = $request->session()->get(static::SESSION_KEY);
         if ($state === null) {
             return $this->noResetInProgress($request);
         }
         if (! self::stillVerified($state)) {
-            return redirect()->route('password.request');   // no code yet, or time is up (show() explains)
+            return $this->toCodePage();   // no code yet, or time is up (show() explains)
         }
 
-        // Same rule as sign-up and Ubah Sandi: at least 8 characters (D-08).
-        $data = $request->validate([
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-        ], [
-            'password.required' => 'Kata sandi tidak boleh kosong.',
-            'password.min' => 'Kata sandi minimal harus 8 karakter.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
-        ]);
+        $data = $request->validate(['password' => $this->passwordRules()], $this->passwordMessages());
 
-        $parent = User::query()->where('email', $state['email'])->where('role', 'parent')->first();
-        if ($parent === null) {   // only if the account was removed after the code was checked
-            $request->session()->forget(self::SESSION_KEY);
+        $account = $this->account($state['email']);
+        if ($account === null) {   // only if the account was removed after the code was checked
+            $request->session()->forget(static::SESSION_KEY);
 
-            return redirect()->route('login')->with('status', 'Akun tidak ditemukan.');
+            return redirect()->route($this->loginRoute())->with('status', 'Akun tidak ditemukan.');
         }
 
-        $parent->password = $data['password'];           // the User model hashes it
-        $parent->setRememberToken(Str::random(60));        // old "Ingat sesi saya" cookies stop working
-        $parent->save();
+        $account->password = $data['password'];            // the User model hashes it
+        $account->setRememberToken(Str::random(60));        // old "Ingat sesi saya" cookies stop working
+        $account->save();
 
-        // Log this parent out on every device, and start this browser afresh.
-        DB::table('sessions')->where('user_id', $parent->user_id)->delete();
+        // Log this account out on every device, and start this browser afresh.
+        DB::table('sessions')->where('user_id', $account->user_id)->delete();
         if (Auth::guard('web')->check()) {
             Auth::guard('web')->logout();
         }
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')
+        return redirect()->route($this->loginRoute())
             ->with('status', 'Kata sandi berhasil diubah. Silakan masuk dengan kata sandi baru.');
     }
 
-    /** Keeps which email is being reset in this browser; a new mask unless one is given. */
-    private function remember(Request $request, string $email, string $from, ?string $masked): void
+    // ----- Who and where: the admin version (AdminPasswordOtpController) changes these -----
+
+    /** The account a code may go to: here, a parent account with this email. */
+    protected function account(string $email): ?User
     {
-        $request->session()->put(self::SESSION_KEY, [
-            'email' => $email,
-            'masked' => $masked ?? self::mask($email),
-            'from' => $from,                 // 'login' or 'ubah-sandi': where "Kembali" goes
-            'verified_at' => null,           // set when the right code is typed
-        ]);
+        return User::query()->where('email', $email)->where('role', 'parent')->first();
+    }
+
+    /** A logged-in parent (from Ubah Sandi) always gets the code at their own email. */
+    protected function loggedInEmail(Request $request): ?string
+    {
+        $user = $request->user();
+
+        return $user?->role === 'parent' ? $user->email : null;
+    }
+
+    /**
+     * Parent passwords: at least 8 characters, with at least 1 number and 1 capital letter
+     * (D-74), the same as sign-up and Ubah Sandi.
+     */
+    protected function passwordRules(): array
+    {
+        return ['required', 'string', 'min:8', 'regex:/[0-9]/', 'regex:/[A-Z]/', 'confirmed'];
+    }
+
+    protected function passwordMessages(): array
+    {
+        return [
+            'password.required' => 'Kata sandi tidak boleh kosong.',
+            'password.min' => 'Kata sandi minimal harus 8 karakter.',
+            'password.regex' => 'Kata sandi harus berisi minimal 1 angka dan 1 huruf kapital.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+        ];
+    }
+
+    protected function pageView(): string
+    {
+        return 'user.lupa_sandi';
+    }
+
+    /** The code page's own address (route name). */
+    protected function codePageRoute(): string
+    {
+        return 'password.request';
+    }
+
+    protected function loginRoute(): string
+    {
+        return 'login';
+    }
+
+    /** Where "Kembali" goes: Masuk, or Ubah Sandi when it was started from there. */
+    protected function backUrl(string $from): string
+    {
+        return $from === 'login' ? route('login') : url('/ubah-sandi');
     }
 
     /** The code page without a reset in progress (typed address, old tab): back to the start. */
-    private function noResetInProgress(Request $request): RedirectResponse
+    protected function noResetInProgress(Request $request): RedirectResponse
     {
         if ($request->user()?->role === 'parent') {
             return redirect('/ubah-sandi');
@@ -263,6 +308,24 @@ class PasswordOtpController extends Controller
 
         return redirect()->route('login')
             ->with('status', 'Ketik email akun Anda di sini, lalu tekan "Lupa Sandi?".');
+    }
+
+    // ----- Shared helpers -----
+
+    private function toCodePage(): RedirectResponse
+    {
+        return redirect()->route($this->codePageRoute());
+    }
+
+    /** Keeps which email is being reset in this browser; a new mask unless one is given. */
+    private function remember(Request $request, string $email, string $from, ?string $masked): void
+    {
+        $request->session()->put(static::SESSION_KEY, [
+            'email' => $email,
+            'masked' => $masked ?? self::mask($email),
+            'from' => $from,                 // 'login' or 'ubah-sandi': where "Kembali" goes
+            'verified_at' => null,           // set when the right code is typed
+        ]);
     }
 
     /** The right code was typed less than CODE_MINUTES ago. */
@@ -283,9 +346,9 @@ class PasswordOtpController extends Controller
             .'@'.Str::after($email, '@');
     }
 
-    /** Rate-limiter key for an email; the email itself isn't stored in the cache table. */
-    private static function limiterKey(string $email): string
+    /** Rate-limiter key for an email; the email itself isn't stored in the cache table (sha1). */
+    private function limiterKey(string $kind, string $email): string
     {
-        return sha1($email);
+        return static::LIMITER_PREFIX.'-'.$kind.':'.sha1($email);
     }
 }

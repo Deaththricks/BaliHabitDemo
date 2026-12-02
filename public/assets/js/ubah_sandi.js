@@ -47,8 +47,9 @@ if (newPasswordInput) {
       bar1.className = "h-1.5 flex-1 bg-gray-200 rounded-full transition-all";
       bar2.className = "h-1.5 flex-1 bg-gray-200 rounded-full transition-all";
       bar3.className = "h-1.5 flex-1 bg-gray-200 rounded-full transition-all";
-    } else if (val.length < 8) {
-      strengthText.innerText = "Lemah (Minimal 8 karakter)";
+    } else if (val.length < 8 || !/[0-9]/.test(val) || !/[A-Z]/.test(val)) {
+      // Too weak until it has 8 characters, a number and a capital letter (D-74)
+      strengthText.innerText = "Lemah (min. 8 karakter, angka & huruf kapital)";
       strengthText.className = "text-[11px] sm:text-xs font-extrabold text-red-500";
       bar1.className = "h-1.5 flex-1 bg-red-500 rounded-full transition-all";
       bar2.className = "h-1.5 flex-1 bg-gray-200 rounded-full transition-all";
@@ -96,6 +97,11 @@ if (formUbahSandi) {
     } else if (newPass.length < 8) {
       // Sama dengan aturan registrasi dan server (minimal 8 karakter)
       document.getElementById('err-new').innerText = "Kata sandi harus minimal 8 karakter.";
+      document.getElementById('err-new').classList.remove('hidden');
+      isValid = false;
+    } else if (!/[0-9]/.test(newPass) || !/[A-Z]/.test(newPass)) {
+      // ... dengan minimal 1 angka dan 1 huruf kapital (D-74)
+      document.getElementById('err-new').innerText = "Kata sandi harus berisi minimal 1 angka dan 1 huruf kapital.";
       document.getElementById('err-new').classList.remove('hidden');
       isValid = false;
     }

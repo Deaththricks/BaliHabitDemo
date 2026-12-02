@@ -79,38 +79,49 @@ class Child extends Model
 
     /**
      * Gives each child every badge whose minimum_stars their total stars (starTotals)
-     * have reached (D-04, D-46), dated now. Returns how many badges were given.
+     * have reached (D-04, D-46), dated now (one moment for the whole call, so an admin
+     * save shows as one activity line, D-78).
+     * Returns the badges each child just got, [child_id => [badge_id, …]], so the caller
+     * can keep them for the "Lencana Baru!" popup (App\Support\BadgePopup).
      * - Called after a Misi save (the only time stars change) and when an admin saves a
      *   badge (then for all active children).
-     * - Badges are never taken away, even if a minimum goes up later.
+     * - Badges are only taken away when an admin raises a minimum (D-78).
      * - Safe to call twice: child_badges allows one row per child and badge, and rows
      *   that already exist are skipped.
      *
      * @param  iterable<int>  $childIds
+     * @return array<int, list<int>>
      */
-    public static function awardBadges(iterable $childIds): int
+    public static function awardBadges(iterable $childIds): array
     {
         $stars = self::starTotals($childIds);
         if ($stars === []) {
-            return 0; // nobody has stars yet
+            return []; // nobody has stars yet
         }
 
         $badges = DB::table('badges')->orderBy('minimum_stars')->get(['badge_id', 'minimum_stars']);
+        $owned = DB::table('child_badges')->whereIn('child_id', array_keys($stars))->get(['child_id', 'badge_id'])
+            ->mapWithKeys(fn (object $row) => [$row->child_id.'-'.$row->badge_id => true]);
         $now = now();
         $rows = [];
+        $given = [];
         foreach ($stars as $childId => $total) {
             foreach ($badges as $badge) {
                 if ($badge->minimum_stars > $total) {
                     break; // sorted: the rest need even more stars
                 }
-                $rows[] = ['child_id' => $childId, 'badge_id' => $badge->badge_id, 'earned_at' => $now, 'created_at' => $now, 'updated_at' => $now];
+                if (! $owned->has($childId.'-'.$badge->badge_id)) {
+                    $rows[] = ['child_id' => $childId, 'badge_id' => $badge->badge_id, 'earned_at' => $now, 'created_at' => $now, 'updated_at' => $now];
+                    $given[$childId][] = (int) $badge->badge_id;
+                }
             }
         }
 
-        return array_sum(array_map(
-            fn (array $chunk) => DB::table('child_badges')->insertOrIgnore($chunk),
-            array_chunk($rows, 500)
-        ));
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('child_badges')->insertOrIgnore($chunk); // a save at the same moment may have added some already
+        }
+
+        return $given;
     }
 
     /**

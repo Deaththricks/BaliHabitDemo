@@ -124,11 +124,12 @@
             </div>
             <h2 class="text-2xl font-extrabold text-[#1F2937] tracking-tight mb-2">Kata Sandi Baru</h2>
             <p class="text-[13px] text-slate-500 font-medium px-2 leading-relaxed">
-              Kode benar. Buat kata sandi baru yang kuat untuk akun BaliHabit Anda
+              Kode benar. Buat kata sandi baru untuk akun BaliHabit Anda: minimal 8 karakter, dengan angka dan huruf kapital.
             </p>
           </div>
 
-          <form id="newPasswordForm" action="{{ route('password.otp.reset') }}" method="POST" novalidate>
+          {{-- data-require-number-capital: lupa_sandi.js checks for a number and a capital letter (D-74) --}}
+          <form id="newPasswordForm" action="{{ route('password.otp.reset') }}" method="POST" novalidate data-min-length="8" data-require-number-capital="1">
             @csrf
             @method('PUT')
             <!-- Password Baru dengan Toggle Mata -->

@@ -278,4 +278,126 @@ class StoryPageController extends Controller
             );
     }
 
+    /**
+     * Edit Halaman Cerita (D-73): one page of a story, opened from Detail Cerita with
+     * ?story_id=...&page_id=... (the page must belong to that story).
+     */
+    public function edit(Request $request): View
+    {
+        $page = StoryPage::where('story_id', (string) $request->query('story_id'))
+            ->findOrFail((int) $request->query('page_id'));
+        $story = Story::findOrFail($page->story_id);
+
+        $url = static fn (?string $path): string => $path ? asset('storage/' . ltrim($path, '/')) : '';
+
+        return view('admin.edit_halaman_cerita', [
+            'story' => $story,
+            'page' => $page,
+            'illustrationUrl' => $url($page->illustration),
+            'audioUrls' => [
+                'Bali' => $url($page->balinese_audio),
+                'Indo' => $url($page->indonesian_audio),
+                'Eng' => $url($page->english_audio),
+            ],
+        ]);
+    }
+
+    /**
+     * Saves Edit Halaman Cerita (D-73): the page number (1-12, not used by another page of
+     * this story) and the 3 texts; a new picture or audio only when one is chosen (same
+     * file rules as Tambah Halaman). Old files are deleted after a successful save.
+     */
+    public function update(Request $request, string $storyId, int $pageId): RedirectResponse
+    {
+        $page = StoryPage::where('story_id', $storyId)->findOrFail($pageId);
+
+        $validated = $request->validate([
+            'page_number' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:' . self::MAX_PAGES,
+                Rule::unique('story_pages', 'page_number')
+                    ->where(fn ($query) => $query->where('story_id', $storyId))
+                    ->ignore($page->page_id, 'page_id'),
+            ],
+            'illustration' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'balinese_text' => ['required', 'string', 'max:5000'],
+            'balinese_audio' => ['nullable', 'file', 'mimes:mp3,wav', 'max:5120'],
+            'indonesian_text' => ['required', 'string', 'max:5000'],
+            'indonesian_audio' => ['nullable', 'file', 'mimes:mp3,wav', 'max:5120'],
+            'english_text' => ['required', 'string', 'max:5000'],
+            'english_audio' => ['nullable', 'file', 'mimes:mp3,wav', 'max:5120'],
+        ], [
+            'page_number.required' => 'Urutan halaman wajib diisi.',
+            'page_number.integer' => 'Urutan halaman harus berupa angka.',
+            'page_number.min' => 'Urutan halaman paling kecil 1.',
+            'page_number.max' => 'Urutan halaman paling besar ' . self::MAX_PAGES . '.',
+            'page_number.unique' => 'Nomor halaman tersebut sudah digunakan dalam cerita ini.',
+            'illustration.image' => 'Ilustrasi harus berupa gambar JPG atau PNG.',
+            'illustration.mimes' => 'Ilustrasi harus berupa gambar JPG atau PNG.',
+            'illustration.max' => 'Ukuran ilustrasi maksimal 2 MB.',
+            'balinese_text.required' => 'Teks Bahasa Bali wajib diisi.',
+            'indonesian_text.required' => 'Teks Bahasa Indonesia wajib diisi.',
+            'english_text.required' => 'Teks Bahasa Inggris wajib diisi.',
+            '*.mimes' => 'Audio harus berformat MP3 atau WAV.',
+            'balinese_audio.max' => 'Ukuran audio Bahasa Bali maksimal 5 MB.',
+            'indonesian_audio.max' => 'Ukuran audio Bahasa Indonesia maksimal 5 MB.',
+            'english_audio.max' => 'Ukuran English Audio maksimal 5 MB.',
+        ]);
+
+        $fileDirectories = [
+            'illustration' => 'stories/pages/illustrations',
+            'balinese_audio' => 'stories/pages/audio/balinese',
+            'indonesian_audio' => 'stories/pages/audio/indonesian',
+            'english_audio' => 'stories/pages/audio/english',
+        ];
+
+        $newPaths = [];
+        $oldPaths = [];
+
+        try {
+            // Only the files that were chosen are replaced.
+            foreach ($fileDirectories as $field => $directory) {
+                if (! $request->hasFile($field)) {
+                    continue;
+                }
+                $path = $request->file($field)->store($directory, 'public');
+                if (! $path) {
+                    throw new RuntimeException('Gagal menyimpan file ' . $field . '.');
+                }
+                $newPaths[$field] = $path;
+            }
+
+            $values = [
+                'page_number' => (int) $validated['page_number'],
+                'balinese_text' => $validated['balinese_text'],
+                'indonesian_text' => $validated['indonesian_text'],
+                'english_text' => $validated['english_text'],
+            ];
+            foreach ($newPaths as $field => $path) {
+                if ($page->{$field}) {
+                    $oldPaths[] = $page->{$field};
+                }
+                $values[$field] = $path;
+            }
+
+            DB::transaction(fn () => $page->update($values));
+        } catch (Throwable $exception) {
+            // Remove the new files if the save failed; the old ones stay.
+            if ($newPaths !== []) {
+                Storage::disk('public')->delete(array_values($newPaths));
+            }
+
+            throw $exception;
+        }
+
+        if ($oldPaths !== []) {
+            Storage::disk('public')->delete($oldPaths);
+        }
+
+        return redirect()
+            ->route('admin.stories.show', $storyId)
+            ->with('success', 'Halaman ' . $values['page_number'] . ' berhasil diperbarui.');
+    }
 }

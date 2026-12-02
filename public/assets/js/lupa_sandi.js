@@ -113,12 +113,20 @@ if (newPasswordForm) {
     const confirmPass = document.getElementById('confirmPass').value;
     const errPass = document.getElementById('err-pass');
 
+    // The page says the rule: parents 8+ characters with a number and a capital letter
+    // (data-require-number-capital, D-74); admins 12+ characters (data-min-length, D-72).
+    const minLength = parseInt(newPasswordForm.dataset.minLength, 10) || 8;
+    const needsNumberCapital = newPasswordForm.dataset.requireNumberCapital === '1';
+
     let message = '';
     if (newPass === '' || confirmPass === '') {
       message = 'Kata sandi tidak boleh kosong.';
-    } else if (newPass.length < 8) {
-      // Same as Registrasi, Ubah Sandi and the server: at least 8 characters (D-08)
-      message = 'Kata sandi minimal harus 8 karakter.';
+    } else if (newPass.length < minLength) {
+      message = minLength > 8
+        ? `Kata sandi admin minimal harus ${minLength} karakter.`
+        : `Kata sandi minimal harus ${minLength} karakter.`;
+    } else if (needsNumberCapital && !(/[0-9]/.test(newPass) && /[A-Z]/.test(newPass))) {
+      message = 'Kata sandi harus berisi minimal 1 angka dan 1 huruf kapital.';
     } else if (newPass !== confirmPass) {
       message = 'Konfirmasi kata sandi tidak cocok.';
     }
