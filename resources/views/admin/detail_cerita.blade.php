@@ -249,7 +249,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0118 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
                 </svg>
-                {{ $story->pages_count }} Halaman
+                {{ $story->pages_count }} / 12 Halaman
               </span>
               <span class="px-3.5 py-1.5 bg-slate-50 border border-slate-200 rounded-[10px] text-slate-600 text-[12.5px] font-bold flex items-center gap-1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-400">
@@ -277,19 +277,41 @@
 
                 <!-- Section List Halaman Cerita -->
         <div class="mt-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h3 class="text-[20px] font-extrabold text-[#0F172A] tracking-tight">Halaman Cerita</h3>
-              <p class="text-slate-500 text-[13.5px] mt-0.5">Kelola halaman cerita. Minimal 5, maksimal 8 halaman.</p>
+          <form id="bulkDeletePagesForm"
+                action="{{ route('admin.story-pages.bulk-destroy', $story->story_id) }}"
+                method="POST">
+            @csrf
+            @method('DELETE')
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-[20px] font-extrabold text-[#0F172A] tracking-tight">Halaman Cerita</h3>
+                <p class="text-slate-500 text-[13.5px] mt-0.5">Kelola halaman cerita. Minimal 5, maksimal 12 halaman. Saat ini {{ $story->pages_count }} dari 12 halaman.</p>
+              </div>
+
+              <div class="flex items-center flex-wrap gap-3">
+                <span id="selectedPageCount" class="sr-only" aria-live="polite">0 halaman dipilih</span>
+                <span id="bulkDeletePageMessage" class="sr-only">Penghapusan harus menyisakan minimal 5 halaman.</span>
+
+                <button type="submit" id="bulkDeletePagesButton" disabled
+                  class="px-5 py-2.5 rounded-[12px] border-2 border-slate-200 bg-slate-100 text-slate-400 text-[13px] font-bold shadow-sm transition opacity-60 cursor-not-allowed whitespace-nowrap">
+                  Hapus (0)
+                </button>
+
+                @if ($story->pages_count < 12)
+                  <a href="{{ url('/admin/tambah-halaman-cerita') . '?' . http_build_query(['story_id' => $story->story_id]) }}" class="px-5 py-2.5 border-2 border-[#10B981] text-[#10B981] bg-white rounded-[12px] text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-emerald-50 transition shadow-sm w-fit whitespace-nowrap">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Tambah Halaman
+                  </a>
+                @else
+                  <button type="button" disabled aria-disabled="true" title="Cerita sudah mencapai batas maksimal 12 halaman." class="px-5 py-2.5 border-2 border-slate-200 text-slate-400 bg-slate-50 rounded-[12px] text-[13px] font-bold flex items-center justify-center gap-2 shadow-sm w-fit opacity-60 cursor-not-allowed whitespace-nowrap">
+                    Batas 12 Halaman Tercapai
+                  </button>
+                @endif
+              </div>
             </div>
-            <!-- Tombol Tambah Halaman -->
-            <a href="{{ url('/admin/tambah-halaman-cerita') . '?' . http_build_query(['story_id' => $story->story_id]) }}" class="px-5 py-2.5 border-2 border-[#10B981] text-[#10B981] bg-white rounded-[12px] text-[13px] font-bold flex items-center justify-center gap-2 hover:bg-emerald-50 transition shadow-sm w-fit">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-              </svg>
-              Tambah Halaman
-            </a>
-          </div>
 
           <!-- Grid Halaman dari Database -->
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 mt-5">
@@ -317,6 +339,14 @@
                       <span class="mt-1 text-[10px] font-bold">Belum ada ilustrasi</span>
                     </div>
                   @endif
+                  <label class="absolute z-20 flex items-center justify-center w-8 h-8 rounded-lg bg-white/95 shadow-md border border-slate-200 cursor-pointer"
+                    style="position: absolute !important; top: 8px !important; left: 8px !important; right: auto !important; transform: none !important;">
+                    <input type="checkbox"
+                      name="page_ids[]"
+                      value="{{ $page->page_id }}"
+                      class="page-select-checkbox w-4 h-4 accent-emerald-500 cursor-pointer"
+                      aria-label="Pilih halaman {{ $page->page_number }}">
+                  </label>
                   <div class="absolute top-2 right-2 bg-slate-500/80 backdrop-blur-sm text-white text-[10.5px] font-extrabold px-2.5 py-1 rounded-[6px] shadow-sm tracking-wider">#{{ $page->page_number }}</div>
                 </div>
 
@@ -349,6 +379,7 @@
               </div>
             @endforelse
           </div>
+          </form>
         </div>
 
         <!-- Alert Informasi (Dinamis) -->
@@ -364,7 +395,7 @@
             @else
               <strong class="font-extrabold">Cerita ini masih berstatus Draft.</strong>
             @endif
-            Saat ini terdapat {{ $story->pages_count }} halaman. Panduan pengelolaan cerita adalah minimal 5 dan maksimal 8 halaman. Anda dapat menambah atau mengedit halaman melalui bagian Halaman Cerita.
+            Saat ini terdapat {{ $story->pages_count }} halaman. Ketentuan: minimal 5 dan maksimal 12 halaman. Anda dapat menambah atau mengedit halaman melalui bagian Halaman Cerita.
           </p>
         </div>
 
@@ -411,5 +442,90 @@
 
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->
   <form id="adminLogoutForm" action="{{ route('admin.logout') }}" method="POST" class="hidden">@csrf</form>
+
+  <script>
+  document.addEventListener('DOMContentLoaded', function () {
+      const form = document.getElementById('bulkDeletePagesForm');
+      if (!form) return;
+
+      const checkboxes = Array.from(
+          form.querySelectorAll('.page-select-checkbox')
+      );
+
+      const currentCount = Number(@json((int) $story->pages_count));
+      const maxDeletable = Math.max(0, currentCount - 5);
+
+      const countLabel = document.getElementById('selectedPageCount');
+      const message = document.getElementById('bulkDeletePageMessage');
+      const deleteButton = document.getElementById('bulkDeletePagesButton');
+
+      function updateBulkDeleteState() {
+          const selected = checkboxes.filter(box => box.checked);
+          const remaining = currentCount - selected.length;
+          const invalid = remaining < 5;
+
+          countLabel.textContent = `${selected.length} halaman dipilih`;
+          deleteButton.textContent = `Hapus (${selected.length})`;
+
+          if (selected.length === 0) {
+              message.textContent =
+                  'Penghapusan harus menyisakan minimal 5 halaman.';
+          } else if (invalid) {
+              message.textContent =
+                  'Pilihan terlalu banyak. Minimal 5 halaman harus tetap tersedia.';
+          } else {
+              message.textContent =
+                  `Setelah dihapus, akan tersisa ${remaining} halaman.`;
+          }
+
+          const canDelete = selected.length > 0 && !invalid;
+          deleteButton.disabled = !canDelete;
+
+          deleteButton.classList.toggle('border-slate-200', !canDelete);
+          deleteButton.classList.toggle('bg-slate-100', !canDelete);
+          deleteButton.classList.toggle('text-slate-400', !canDelete);
+          deleteButton.classList.toggle('opacity-60', !canDelete);
+          deleteButton.classList.toggle('cursor-not-allowed', !canDelete);
+
+          deleteButton.classList.toggle('border-red-500', canDelete);
+          deleteButton.classList.toggle('bg-red-500', canDelete);
+          deleteButton.classList.toggle('text-white', canDelete);
+          deleteButton.classList.toggle('hover:bg-red-600', canDelete);
+
+          checkboxes.forEach(box => {
+              box.disabled =
+                  maxDeletable === 0 ||
+                  (!box.checked && selected.length >= maxDeletable);
+          });
+      }
+
+      checkboxes.forEach(box => {
+          box.addEventListener('change', updateBulkDeleteState);
+      });
+
+      form.addEventListener('submit', function (event) {
+          const selectedCount = checkboxes.filter(box => box.checked).length;
+
+          if (
+              selectedCount === 0 ||
+              currentCount - selectedCount < 5
+          ) {
+              event.preventDefault();
+              updateBulkDeleteState();
+              return;
+          }
+
+          if (!confirm(
+              `Hapus ${selectedCount} halaman terpilih? ` +
+              `Halaman yang tersisa: ${currentCount - selectedCount}.`
+          )) {
+              event.preventDefault();
+          }
+      });
+
+      updateBulkDeleteState();
+  });
+  </script>
+
 </body>
 </html>

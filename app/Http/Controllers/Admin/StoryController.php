@@ -68,6 +68,12 @@ class StoryController extends Controller
             'status' => ['required', 'in:active,inactive'],
         ]);
 
+        if ($validated['status'] === 'active') {
+            return back()->withErrors([
+                'status' => 'Cerita harus memiliki minimal 5 halaman sebelum dipublikasikan.',
+            ])->withInput();
+        }
+
         $coverPath = null;
 
         // Upload cover apabila tersedia
@@ -146,6 +152,12 @@ class StoryController extends Controller
             ],
             'status' => ['required', 'in:active,inactive'],
         ]);
+
+        if ($validated['status'] === 'active' && $story->pages()->count() < 5) {
+            return back()->withErrors([
+                'status' => 'Cerita harus memiliki minimal 5 halaman sebelum dipublikasikan.',
+            ])->withInput();
+        }
 
         $oldCover = $story->cover_image;
         $newCover = $oldCover;

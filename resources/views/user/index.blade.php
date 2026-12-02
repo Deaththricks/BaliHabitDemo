@@ -118,21 +118,25 @@
       </div>
 
       <div class="grid grid-cols-2 gap-3 md:gap-6 mb-6">
-        <a href="{{ url('/detail-cerita?cerita=lutung-pecalang') }}" class="block border border-gray-100 rounded-2xl p-2 md:p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer group">
-          <div class="w-full h-32 md:h-48 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-             <div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('{{ asset('assets/images/lutung_pecalang.png') }}')"></div>
+        @forelse ($featuredStories as $story)
+          <a href="{{ route('public.stories.show', ['storyId' => $story->story_id]) }}" class="block border border-gray-100 rounded-2xl p-2 md:p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer group">
+            <div class="w-full h-32 md:h-48 bg-gray-200 rounded-xl mb-3 overflow-hidden">
+              <div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110"
+                @if ($story->cover_image) style="background-image: url('{{ asset('storage/' . $story->cover_image) }}')" @endif
+              ></div>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm md:text-base leading-tight mb-1 transition-colors duration-300 group-hover:text-[#10B981]">{{ $story->title }}</h3>
+            @if ($loop->first)
+              <p class="text-[10px] md:text-xs text-slate-500">{{ $story->description }}</p>
+            @else
+              <p class="text-[10px] md:text-xs text-slate-500 truncate">{{ $story->description }}</p>
+            @endif
+          </a>
+        @empty
+          <div class="col-span-2 border border-gray-100 rounded-2xl p-6 bg-white text-center text-sm text-slate-500">
+            Belum ada cerita yang dipublikasikan.
           </div>
-          <h3 class="font-bold text-slate-900 text-sm md:text-base leading-tight mb-1 transition-colors duration-300 group-hover:text-[#10B981]">I Lutung Dadi Pecalang</h3>
-          <p class="text-[10px] md:text-xs text-slate-500">Rasa tanggung jawab</p>
-        </a>
-
-        <a href="{{ url('/detail-cerita?cerita=alu-puuh') }}" class="block border border-gray-100 rounded-2xl p-2 md:p-4 shadow-sm hover:shadow-md transition bg-white cursor-pointer group">
-          <div class="w-full h-32 md:h-48 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-             <div class="w-full h-full bg-cover bg-center transition-transform duration-500 group-hover:scale-110" style="background-image: url('{{ asset('assets/images/alu_puuh.png') }}')"></div>
-          </div>
-          <h3 class="font-bold text-slate-900 text-sm md:text-base leading-tight mb-1 transition-colors duration-300 group-hover:text-[#10B981]">I Alu Teken I Kedis Puuh</h3>
-          <p class="text-[10px] md:text-xs text-slate-500 truncate">Cerdik menjaga rumah dan...</p>
-        </a>
+        @endforelse
       </div>
 
       <a href="{{ url('/cerita') }}" class="w-full py-3 rounded-2xl border border-gray-200 text-slate-700 font-semibold text-sm hover:bg-gray-50 transition shadow-sm flex items-center justify-center gap-2 bg-white">

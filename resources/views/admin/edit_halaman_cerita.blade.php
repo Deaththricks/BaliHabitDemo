@@ -1,4 +1,10 @@
 <!doctype html>
+@php
+  $returnStoryId = request()->query('story_id');
+  $editReturnUrl = filled($returnStoryId)
+      ? route('admin.stories.show', ['storyId' => $returnStoryId])
+      : url('/admin/story-management');
+@endphp
 <html lang="id">
 <head>
   <meta charset="UTF-8">
@@ -174,7 +180,7 @@
         
         <!-- Link Kembali -->
         <div class="mb-4">
-          <a href="{{ url('/admin/detail-cerita') }}" class="inline-flex items-center gap-2 text-[13.5px] font-bold text-slate-500 hover:text-[#10B981] transition">
+          <a href="{{ $editReturnUrl }}" class="inline-flex items-center gap-2 text-[13.5px] font-bold text-slate-500 hover:text-[#10B981] transition">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
             </svg>
@@ -248,9 +254,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Bali <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksBali" maxlength="500" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil ngajak buaya melali ngantos ka tengah kali.</textarea>
+                <textarea id="teksBali" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil ngajak buaya melali ngantos ka tengah kali.</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countBali" class="text-[11.5px] font-bold text-slate-400">49/500</span>
+                  <span id="countBali" class="text-[11.5px] font-bold text-slate-400">49/5000</span>
                 </div>
               </div>
               
@@ -312,9 +318,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Indonesia <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksIndo" maxlength="500" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil mengajak buaya berjalan hingga ke tengah sungai.</textarea>
+                <textarea id="teksIndo" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>Kancil mengajak buaya berjalan hingga ke tengah sungai.</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countIndo" class="text-[11.5px] font-bold text-slate-400">52/500</span>
+                  <span id="countIndo" class="text-[11.5px] font-bold text-slate-400">52/5000</span>
                 </div>
               </div>
               
@@ -374,9 +380,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   English Text <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksEng" maxlength="500" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>The deer invited the crocodile to walk to the middle of the river.</textarea>
+                <textarea id="teksEng" maxlength="5000" rows="4" class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>The deer invited the crocodile to walk to the middle of the river.</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countEng" class="text-[11.5px] font-bold text-slate-400">66/500</span>
+                  <span id="countEng" class="text-[11.5px] font-bold text-slate-400">66/5000</span>
                 </div>
               </div>
               
@@ -429,7 +435,7 @@
 
           <!-- Action Buttons -->
           <div class="flex items-center justify-between mt-4">
-            <a href="{{ url('/admin/detail-cerita') }}" class="px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-[12px] text-[13.5px] font-bold hover:bg-slate-50 transition shadow-sm">
+            <a href="{{ $editReturnUrl }}" class="px-6 py-2.5 border border-slate-200 bg-white text-slate-600 rounded-[12px] text-[13.5px] font-bold hover:bg-slate-50 transition shadow-sm">
               Batal
             </a>
             <!-- Memanggil JS Modal -->
@@ -584,7 +590,7 @@
     }
 
     function confirmSave() {
-      window.location.href = "{{ url('/admin/detail-cerita') }}";
+      window.location.href = @json($editReturnUrl);
     }
 
     // --- Script Modal Hapus Gambar ---
@@ -654,7 +660,7 @@
     }
 
     // --- Script Counter Karakter Multi-Bahasa ---
-    function setupCharCounter(textareaId, counterId, maxLength = 500) {
+    function setupCharCounter(textareaId, counterId, maxLength = 5000) {
       const textarea = document.getElementById(textareaId);
       const counter = document.getElementById(counterId);
       if (!textarea || !counter) return;
@@ -788,9 +794,9 @@
       setupAudioPlayer('Indo');
       setupAudioPlayer('Eng');
 
-      setupCharCounter('teksBali', 'countBali', 500);
-      setupCharCounter('teksIndo', 'countIndo', 500);
-      setupCharCounter('teksEng', 'countEng', 500);
+      setupCharCounter('teksBali', 'countBali', 5000);
+      setupCharCounter('teksIndo', 'countIndo', 5000);
+      setupCharCounter('teksEng', 'countEng', 5000);
     });
   </script>
 

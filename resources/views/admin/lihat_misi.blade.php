@@ -178,7 +178,7 @@
             Kembali ke Mission Management
           </a>
           <h1 class="text-[28px] font-extrabold text-[#0F172A] tracking-tight mb-1">Lihat Misi</h1>
-          <p id="pageDescription" class="text-slate-500 text-[13.5px]">Detail misi pembiasaan untuk cerita.</p>
+          <p class="text-slate-500 text-[13.5px]">Detail misi pembiasaan untuk cerita <strong>{{ $story->title }}</strong>.</p>
         </div>
 
         <div class="flex flex-col gap-6">
@@ -192,16 +192,27 @@
             
             <div class="bg-slate-50 border border-slate-100 rounded-[16px] p-5 flex gap-6 items-center">
               <!-- Wadah Thumbnail Dinamis -->
-              <div id="storyThumbnail" class="w-[140px] h-[100px] bg-slate-200/80 rounded-[12px] flex flex-col items-center justify-center text-slate-400 border border-slate-200 flex-shrink-0 shadow-sm overflow-hidden relative">
-                <!-- Fallback Icon jika gambar gagal dimuat -->
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 mb-1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                </svg>
-                <span class="text-[10px] font-bold uppercase tracking-wider">Thumbnail</span>
+              <div class="w-[140px] h-[100px] bg-slate-200/80 rounded-[12px] flex flex-col items-center justify-center text-slate-400 border border-slate-200 flex-shrink-0 shadow-sm overflow-hidden relative">
+                @if ($story->cover_image)
+                  <img
+                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($story->cover_image) }}"
+                    alt="Sampul {{ $story->title }}"
+                    class="absolute inset-0 w-full h-full object-cover"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                  >
+                  <div class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-slate-400">
+                    <span class="text-[10px] font-bold uppercase tracking-wider">Thumbnail tidak tersedia</span>
+                  </div>
+                @else
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 mb-1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                  <span class="text-[10px] font-bold uppercase tracking-wider">Belum ada sampul</span>
+                @endif
               </div>
               <div class="flex flex-col gap-1.5 flex-1">
-                <h3 id="storyTitle" class="text-[16px] font-extrabold text-[#0F172A]">Memuat...</h3>
-                <p id="storyDesc" class="text-[13px] font-medium text-slate-500 leading-relaxed">...</p>
+                <h3 class="text-[16px] font-extrabold text-[#0F172A]">{{ $story->title }}</h3>
+                <p class="text-[13px] font-medium text-slate-500 leading-relaxed">{{ $story->description ?: "Belum ada deskripsi cerita." }}</p>
               </div>
             </div>
           </div>
@@ -221,8 +232,43 @@
                     <th class="py-4 px-6 w-32 text-center">Reward</th>
                   </tr>
                 </thead>
-                <tbody id="missionTableBody" class="divide-y divide-slate-100 text-[13.5px] font-medium text-slate-700">
-                  <!-- Data tabel akan di-generate oleh JS -->
+                <tbody class="divide-y divide-slate-100 text-[13.5px] font-medium text-slate-700">
+                  @forelse ($story->missions as $index => $mission)
+                    <tr class="hover:bg-slate-50/50 transition">
+                      <td class="py-4 px-6 text-center font-bold text-slate-400 align-middle">
+                        {{ $index + 1 }}
+                      </td>
+                      <td class="py-4 px-6 align-middle">
+                        <div class="w-16 h-16 rounded-[10px] bg-slate-100 overflow-hidden mx-auto border border-slate-200 shadow-sm relative flex items-center justify-center">
+                          @if ($mission->illustration)
+                            <img
+                              src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($mission->illustration) }}"
+                              alt="Ilustrasi misi {{ $index + 1 }}"
+                              class="w-full h-full object-cover"
+                              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                            >
+                            <span class="hidden text-[9px] font-semibold text-slate-400 text-center px-1">Gambar tidak tersedia</span>
+                          @else
+                            <span class="text-[9px] font-semibold text-slate-400 text-center px-1">Tidak ada ilustrasi</span>
+                          @endif
+                        </div>
+                      </td>
+                      <td class="py-4 px-6 text-slate-800 font-semibold leading-relaxed align-middle">
+                        {{ $mission->mission_text }}
+                      </td>
+                      <td class="py-4 px-6 text-center align-middle">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-bold text-[#10B981] bg-emerald-50 border border-emerald-100">
+                          +2 Bintang
+                        </span>
+                      </td>
+                    </tr>
+                  @empty
+                    <tr>
+                      <td colspan="4" class="py-10 px-6 text-center text-slate-400">
+                        Belum ada misi untuk cerita ini.
+                      </td>
+                    </tr>
+                  @endforelse
                 </tbody>
               </table>
             </div>
@@ -260,105 +306,6 @@
       </div>
     </div>
   </div>
-
-  <!-- ================= SCRIPT JAVASCRIPT ================= -->
-  <script>
-    // --- SCRIPT DINAMIS MENGAMBIL DATA BERDASARKAN URL ---
-    window.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const storyId = urlParams.get('story') || '1'; 
-
-      // Simulasi Database (Menggabungkan relasi Story & Mission)
-      const db = {
-        '1': {
-          title: "I Alu Teken I Kedis Puuh",
-          desc: "Kisah tentang pentingnya rasa syukur dan tidak iri hati terhadap kelebihan yang dimiliki orang lain.",
-          thumbnailUrl: "https://placehold.co/400x300/e2e8f0/64748b?text=Cover+I+Alu",
-          missions: [
-            { text: "Sudahkah mencium tangan atau memeluk Ayah dan Bunda hari ini?", img: "https://placehold.co/100x100/10B981/ffffff?text=M1" },
-            { text: "Rapikan mainanmu dan simpan buku cerita ke tempatnya setelah selesai membaca.", img: "https://placehold.co/100x100/10B981/ffffff?text=M2" },
-            { text: "Ajak salah satu anggota keluarga untuk menyiram tanaman atau menjaga kebersihan bersama.", img: "https://placehold.co/100x100/10B981/ffffff?text=M3" }
-          ]
-        },
-        '2': {
-          title: "Lelipi Selem Bukit",
-          desc: "Cerita rakyat tentang akibat keserakahan dan pentingnya menjaga keseimbangan alam.",
-          thumbnailUrl: "https://placehold.co/400x300/e2e8f0/64748b?text=Cover+Lelipi",
-          missions: [
-            { text: "Dengarkan nasehat orang tua dengan seksama sebelum mulai beraktivitas.", img: "https://placehold.co/100x100/3b82f6/ffffff?text=M1" },
-            { text: "Bantu menyiapkan peralatan makan di meja makan bersama keluarga.", img: "https://placehold.co/100x100/3b82f6/ffffff?text=M2" },
-            { text: "Ucapkan terima kasih kepada orang tua setelah dibantu.", img: "https://placehold.co/100x100/3b82f6/ffffff?text=M3" }
-          ]
-        },
-        '3': {
-          title: "I Lutung Teken I Kekua",
-          desc: "Dongeng klasik Bali yang mengajarkan tentang arti persahabatan yang tulus dan tidak saling menipu.",
-          thumbnailUrl: "https://placehold.co/400x300/e2e8f0/64748b?text=Cover+Lutung",
-          missions: [
-            { text: "Berbagi makanan atau mainan dengan saudara di rumah.", img: "https://placehold.co/100x100/f59e0b/ffffff?text=M1" },
-            { text: "Merapikan tempat tidur sendiri setelah bangun pagi.", img: "https://placehold.co/100x100/f59e0b/ffffff?text=M2" }
-          ]
-        },
-        '4': {
-          title: "I Lutung Dadi Pecalang",
-          desc: "Cerita tentang kerja keras dan ketekunan dalam menghadapi tantangan hidup.",
-          thumbnailUrl: "https://placehold.co/400x300/e2e8f0/64748b?text=Cover+Lutung+Dadi",
-          missions: [
-            { text: "Bantu membersihkan halaman rumah atau menyapu teras.", img: "https://placehold.co/100x100/ef4444/ffffff?text=M1" },
-            { text: "Selesaikan pekerjaan rumah yang diberikan oleh guru dengan sungguh-sungguh.", img: "https://placehold.co/100x100/ef4444/ffffff?text=M2" }
-          ]
-        }
-      };
-
-      // Set fallback jika ID tidak ditemukan
-      const selectedData = db[storyId] || db['1'];
-
-      // 1. Update Informasi Header
-      const pageDesc = document.getElementById('pageDescription');
-      if(pageDesc) pageDesc.textContent = `Detail misi pembiasaan untuk cerita "${selectedData.title}".`;
-
-      // 2. Update Card 1: Informasi Cerita & Thumbnail Dinamis
-      const titleEl = document.getElementById('storyTitle');
-      const descEl = document.getElementById('storyDesc');
-      const thumbEl = document.getElementById('storyThumbnail');
-      
-      if(titleEl) titleEl.textContent = selectedData.title;
-      if(descEl) descEl.textContent = selectedData.desc;
-      
-      // Inject image tag into thumbnail container
-      if(thumbEl && selectedData.thumbnailUrl) {
-        thumbEl.innerHTML = `<img src="${selectedData.thumbnailUrl}" alt="Thumbnail" class="absolute inset-0 w-full h-full object-cover">`;
-      }
-
-      // 3. Update Card 2: Daftar Misi Pembiasaan (Kolom Gambar + Teks)
-      const tbody = document.getElementById('missionTableBody');
-      if (tbody) {
-        tbody.innerHTML = ''; // Kosongkan state awal
-        
-        selectedData.missions.forEach((mission, index) => {
-          const row = document.createElement('tr');
-          row.className = 'hover:bg-slate-50/50 transition';
-          
-          row.innerHTML = `
-            <td class="py-4 px-6 text-center font-bold text-slate-400 align-middle">${index + 1}</td>
-            <td class="py-4 px-6 align-middle">
-              <div class="w-16 h-16 rounded-[10px] bg-slate-100 overflow-hidden mx-auto border border-slate-200 shadow-sm relative">
-                <img src="${mission.img}" alt="Ilustrasi Misi" class="w-full h-full object-cover">
-              </div>
-            </td>
-            <td class="py-4 px-6 text-slate-800 font-semibold leading-relaxed align-middle">${mission.text}</td>
-            <td class="py-4 px-6 text-center align-middle">
-              <span class="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-bold text-[#10B981] bg-emerald-50 border border-emerald-100">
-                +2 Bintang
-              </span>
-            </td>
-          `;
-          tbody.appendChild(row);
-        });
-      }
-    });
-  </script>
-
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->
   <form id="adminLogoutForm" action="{{ route('admin.logout') }}" method="POST" class="hidden">@csrf</form>
 </body>

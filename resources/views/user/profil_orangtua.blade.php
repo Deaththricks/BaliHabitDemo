@@ -89,6 +89,8 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 mb-1">
               <h3 class="font-extrabold text-lg text-[#1F2937] truncate" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</h3>
+              {{-- Label from Gandhi's branch (D-63), following Ayah/Ibu (D-59) --}}
+              <span class="bg-emerald-50 text-[#10B981] text-[10px] font-extrabold px-2 py-0.5 rounded tracking-wide flex-shrink-0">{{ match (auth()->user()->gender) { 'male' => 'AYAH', 'female' => 'IBU', default => 'ORANG TUA' } }}</span>
             </div>
             <p class="text-sm text-slate-500 font-medium truncate" title="{{ auth()->user()->email }}">{{ auth()->user()->email }}</p>
           </div>

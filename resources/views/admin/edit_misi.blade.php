@@ -166,8 +166,20 @@
           <p class="text-slate-500 text-[13.5px]">Ubah misi pembiasaan baik dan aktivitas harian anak untuk cerita ini sesuai kebutuhan.</p>
         </div>
 
-        <form id="editMissionForm" action="#" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
+        <form id="editMissionForm" action="{{ route('admin.missions.update', $story->story_id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-6">
           @csrf
+          @method('PUT')
+
+          @if ($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 rounded-[12px] p-4 text-[13px]">
+              <p class="font-bold mb-1">Periksa kembali data misi:</p>
+              <ul class="list-disc pl-5">
+                @foreach ($errors->all() as $error)
+                  <li>{{ $error }}</li>
+                @endforeach
+              </ul>
+            </div>
+          @endif
 
           <!-- CARD 1: Informasi Cerita -->
           <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-8">
@@ -187,11 +199,12 @@
                 Pilih Cerita <span class="text-red-500">*</span>
               </label>
               <div class="relative">
-                <select id="storySelect" class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3.5 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white appearance-none transition cursor-pointer" required>
-                  <option value="1">I Alu Teken I Kedis Puuh</option>
-                  <option value="2">Lelipi Selem Bukit</option>
-                  <option value="3">I Lutung Teken I Kekua</option>
-                  <option value="4">I Lutung Dadi Pecalang</option>
+                <select id="storySelect" class="w-full bg-slate-50 border border-slate-200 rounded-[12px] px-4 py-3.5 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white appearance-none transition cursor-pointer" onchange="switchStory(this.value)" required>
+                  @foreach ($stories as $availableStory)
+                    <option value="{{ $availableStory->story_id }}" @selected($availableStory->story_id === $story->story_id)>
+                      {{ $availableStory->title }}
+                    </option>
+                  @endforeach
                 </select>
                 <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-500">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" /></svg>
@@ -224,34 +237,38 @@
             <!-- List Items Container -->
             <div id="missionListContainer" class="flex flex-col">
 
-              <!-- Item 1 -->
-              <div class="mission-item px-6 py-6 flex flex-col sm:flex-row items-start gap-5 hover:bg-slate-50/50 transition border-b border-slate-100 last:border-0 rounded-b-[12px]">
-                <div class="flex items-center gap-3 mt-3 w-8 shrink-0 sm:flex-col sm:mt-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-300 cursor-grab active:cursor-grabbing"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
-                  <span class="mission-number text-[16px] font-extrabold text-[#0F172A]">1</span>
-                </div>
-                
-                <div class="flex-1 flex flex-col sm:flex-row gap-5 w-full">
-                  <div class="w-full sm:w-[140px] shrink-0">
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
-                    <div class="relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
-                      <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                      </svg>
-                      <span class="text-[9.5px] font-bold">Ganti Foto</span>
+              @foreach ($story->missions as $index => $mission)
+                <div class="mission-item px-6 py-6 flex flex-col sm:flex-row items-start gap-5 hover:bg-slate-50/50 transition border-b border-slate-100 last:border-0 rounded-b-[12px]">
+                  <input type="hidden" data-field="mission_id" value="{{ $mission->mission_id }}">
+                  <div class="flex items-center gap-3 mt-3 w-8 shrink-0 sm:flex-col sm:mt-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-300 cursor-grab active:cursor-grabbing"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
+                    <span class="mission-number text-[16px] font-extrabold text-[#0F172A]">{{ $index + 1 }}</span>
+                  </div>
+
+                  <div class="flex-1 flex flex-col sm:flex-row gap-5 w-full">
+                    <div class="w-full sm:w-[140px] shrink-0">
+                      <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
+                      <div class="mission-upload relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm overflow-hidden" data-current-image="{{ $mission->illustration ? asset('storage/' . $mission->illustration) : '' }}">
+                        <input type="file" data-field="illustration" class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-pointer" accept="image/jpeg,image/png">
+                        <img data-preview class="absolute inset-0 w-full h-full object-cover {{ $mission->illustration ? '' : 'hidden' }}" @if($mission->illustration) src="{{ asset('storage/' . $mission->illustration) }}" @endif alt="Preview ilustrasi misi">
+                        <div data-upload-placeholder class="relative z-10 flex flex-col items-center justify-center {{ $mission->illustration ? 'hidden' : '' }}">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" /></svg>
+                          <span class="text-[9.5px] font-bold">Ganti Foto</span>
+                        </div>
+                        <span data-replace-label class="absolute z-10 bottom-1 left-1 right-1 text-center text-[10px] font-bold text-white bg-slate-900/60 rounded px-1 py-0.5 {{ $mission->illustration ? '' : 'hidden' }}">Ganti gambar</span>
+                      </div>
+                    </div>
+                    <div class="flex-1 flex flex-col">
+                      <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
+                      <textarea rows="3" data-field="mission_text" class="mission-text-input w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" required>{{ $mission->mission_text }}</textarea>
                     </div>
                   </div>
-                  <div class="flex-1 flex flex-col">
-                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
-                    <textarea rows="3" class="mission-text-input w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" required>Sudahkah mencium tangan atau memeluk Ayah dan Bunda hari ini?</textarea>
-                  </div>
-                </div>
 
-                <button type="button" onclick="removeMission(this)" class="mt-6 sm:mt-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-[10px] transition shrink-0" title="Hapus Misi">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-                </button>
-              </div>
+                  <button type="button" onclick="removeMission(this)" class="mt-6 sm:mt-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-[10px] transition shrink-0" title="Hapus Misi">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
+                  </button>
+                </div>
+              @endforeach
 
             </div>
 
@@ -348,18 +365,23 @@
 
   <!-- ================= SCRIPT JAVASCRIPT ================= -->
   <script>
-    // --- Script Modal Simpan Misi ---
     function openSaveModal() {
       const form = document.getElementById('editMissionForm');
+      const items = document.querySelectorAll('#missionListContainer .mission-item');
+
+      if (items.length === 0) {
+        alert('Tambahkan minimal satu misi sebelum menyimpan perubahan.');
+        return;
+      }
+
       if (!form.checkValidity()) {
         form.reportValidity();
-        return; 
+        return;
       }
 
       const modal = document.getElementById('saveModal');
       const backdrop = document.getElementById('saveBackdrop');
       const content = document.getElementById('saveContent');
-
       modal.classList.remove('hidden');
       setTimeout(() => {
         backdrop.classList.remove('opacity-0');
@@ -372,153 +394,138 @@
       const modal = document.getElementById('saveModal');
       const backdrop = document.getElementById('saveBackdrop');
       const content = document.getElementById('saveContent');
-
       backdrop.classList.add('opacity-0');
       content.classList.remove('scale-100', 'opacity-100');
       content.classList.add('scale-95', 'opacity-0');
-
-      setTimeout(() => {
-        modal.classList.add('hidden');
-      }, 300);
+      setTimeout(() => modal.classList.add('hidden'), 300);
     }
 
     function confirmSave() {
-      closeSaveModal();
-      window.location.href = "{{ url('/admin/mission-management') }}";
+      const form = document.getElementById('editMissionForm');
+      syncMissionIndexes();
+      form.requestSubmit();
     }
 
-    // --- SCRIPT DINAMIS BERDASARKAN URL (MENGAMBIL DATA CERITA) ---
-    window.addEventListener('DOMContentLoaded', () => {
-      const urlParams = new URLSearchParams(window.location.search);
-      const storyId = urlParams.get('story') || '1';
-      
-      const storySelect = document.getElementById('storySelect');
-      if (storySelect) {
-        storySelect.value = storyId;
-      }
+    function switchStory(storyId) {
+      if (!storyId) return;
+      const baseUrl = @json(url('/admin/edit-misi'));
+      window.location.href = `${baseUrl}?story=${encodeURIComponent(storyId)}`;
+    }
 
-      const missionDataMap = {
-        '1': [
-          "Sudahkah mencium tangan atau memeluk Ayah dan Bunda hari ini?",
-          "Rapikan mainanmu dan simpan buku cerita ke tempatnya setelah selesai membaca.",
-          "Ajak salah satu anggota keluarga untuk menyiram tanaman atau menjaga kebersihan bersama."
-        ],
-        '2': [
-          "Dengarkan nasehat orang tua dengan seksama sebelum mulai beraktivitas.",
-          "Bantu menyiapkan peralatan makan di meja makan bersama keluarga.",
-          "Ucapkan terima kasih kepada orang tua setelah dibantu."
-        ],
-        '3': [
-          "Berbagi makanan atau mainan dengan saudara di rumah.",
-          "Merapikan tempat tidur sendiri setelah bangun pagi.",
-          "Menjaga perkataan yang baik dan sopan kepada siapa saja."
-        ],
-        '4': [
-          "Belajar disiplin dengan bangun pagi tepat waktu.",
-          "Membantu menyapu halaman rumah dengan ceria.",
-          "Mengerjakan tugas atau belajar mandiri dengan tekun."
-        ]
-      };
-
-      const missionsToLoad = missionDataMap[storyId] || missionDataMap['1'];
-      const missionListContainer = document.getElementById('missionListContainer');
-      
-      if (missionListContainer) {
-        missionListContainer.innerHTML = '';
-        
-        missionsToLoad.forEach((text, index) => {
-          const newItem = document.createElement('div');
-          newItem.className = 'mission-item px-6 py-6 flex flex-col sm:flex-row items-start gap-5 hover:bg-slate-50/50 transition border-b border-slate-100 last:border-0 rounded-b-[12px]'; 
-          
-          newItem.innerHTML = `
-            <div class="flex items-center gap-3 mt-3 w-8 shrink-0 sm:flex-col sm:mt-1">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-300 cursor-grab active:cursor-grabbing"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
-              <span class="mission-number text-[16px] font-extrabold text-[#0F172A]">${index + 1}</span>
-            </div>
-            
-            <div class="flex-1 flex flex-col sm:flex-row gap-5 w-full">
-              <div class="w-full sm:w-[140px] shrink-0">
-                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
-                <div class="relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
-                  <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*">
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                  </svg>
-                  <span class="text-[9.5px] font-bold">Ganti Foto</span>
-                </div>
-              </div>
-              <div class="flex-1 flex flex-col">
-                <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
-                <textarea rows="3" class="mission-text-input w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" required>${text}</textarea>
-              </div>
-            </div>
-
-            <button type="button" onclick="removeMission(this)" class="mt-6 sm:mt-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-[10px] transition shrink-0" title="Hapus Misi">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-            </button>
-          `;
-          missionListContainer.appendChild(newItem);
-        });
-      }
-    });
-
-    // --- SCRIPT TAMBAH & HAPUS MISI DINAMIS ---
     const missionListContainer = document.getElementById('missionListContainer');
     const addMissionBtn = document.getElementById('addMissionBtn');
 
-    if (addMissionBtn && missionListContainer) {
-      addMissionBtn.addEventListener('click', () => {
-        const newItem = document.createElement('div');
-        newItem.className = 'mission-item px-6 py-6 flex flex-col sm:flex-row items-start gap-5 hover:bg-slate-50/50 transition border-b border-slate-100 last:border-0 rounded-b-[12px]'; 
-        
-        newItem.innerHTML = `
-          <div class="flex items-center gap-3 mt-3 w-8 shrink-0 sm:flex-col sm:mt-1">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-300 cursor-grab active:cursor-grabbing"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM8.25 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
-            <span class="mission-number text-[16px] font-extrabold text-[#0F172A]"></span>
-          </div>
+    function setupMissionUpload(item) {
+      const tile = item.querySelector('.mission-upload');
+      const input = tile?.querySelector('input[type="file"]');
+      const preview = tile?.querySelector('[data-preview]');
+      const placeholder = tile?.querySelector('[data-upload-placeholder]');
+      const replaceLabel = tile?.querySelector('[data-replace-label]');
 
-          <div class="flex-1 flex flex-col sm:flex-row gap-5 w-full">
-            <div class="w-full sm:w-[140px] shrink-0">
-              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
-              <div class="relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm">
-                <input type="file" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" accept="image/*" required>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                </svg>
+      if (!tile || !input || tile.dataset.uploadReady === '1') return;
+      tile.dataset.uploadReady = '1';
+
+      const showFile = (file) => {
+        if (!file) return;
+        const allowedTypes = ['image/jpeg', 'image/png'];
+        if (!allowedTypes.includes(file.type)) {
+          alert('Format gambar harus JPG, JPEG, atau PNG.');
+          input.value = '';
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          alert('Ukuran gambar maksimal 2 MB.');
+          input.value = '';
+          return;
+        }
+        const imageUrl = URL.createObjectURL(file);
+        preview.src = imageUrl;
+        preview.classList.remove('hidden');
+        placeholder?.classList.add('hidden');
+        replaceLabel?.classList.remove('hidden');
+      };
+
+      input.addEventListener('change', () => showFile(input.files?.[0]));
+      tile.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        tile.classList.add('border-[#10B981]', 'bg-emerald-50/40');
+      });
+      tile.addEventListener('dragleave', () => {
+        tile.classList.remove('border-[#10B981]', 'bg-emerald-50/40');
+      });
+      tile.addEventListener('drop', (event) => {
+        event.preventDefault();
+        tile.classList.remove('border-[#10B981]', 'bg-emerald-50/40');
+        const file = event.dataTransfer?.files?.[0];
+        if (!file) return;
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+        showFile(file);
+      });
+    }
+
+    function syncMissionIndexes() {
+      const items = document.querySelectorAll('#missionListContainer .mission-item');
+      items.forEach((item, index) => {
+        const number = item.querySelector('.mission-number');
+        if (number) number.textContent = index + 1;
+        item.querySelectorAll('[data-field]').forEach((field) => {
+          const key = field.dataset.field;
+          field.name = `missions[${index}][${key}]`;
+        });
+      });
+    }
+
+    function addMissionItem() {
+      if (!missionListContainer) return;
+      const item = document.createElement('div');
+      item.className = 'mission-item px-6 py-6 flex flex-col sm:flex-row items-start gap-5 hover:bg-slate-50/50 transition border-b border-slate-100 last:border-0 rounded-b-[12px]';
+      item.innerHTML = `
+        <div class="flex items-center gap-3 mt-3 w-8 shrink-0 sm:flex-col sm:mt-1">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-slate-300"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" /></svg>
+          <span class="mission-number text-[16px] font-extrabold text-[#0F172A]"></span>
+        </div>
+        <div class="flex-1 flex flex-col sm:flex-row gap-5 w-full">
+          <div class="w-full sm:w-[140px] shrink-0">
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Ilustrasi Misi</label>
+            <div class="mission-upload relative w-full h-[100px] bg-white border-2 border-dashed border-slate-300 rounded-[12px] flex flex-col items-center justify-center text-slate-400 hover:bg-emerald-50/30 hover:border-[#10B981] hover:text-[#10B981] transition cursor-pointer shadow-sm overflow-hidden">
+              <input type="file" data-field="illustration" class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-pointer" accept="image/jpeg,image/png">
+              <img data-preview class="absolute inset-0 w-full h-full object-cover hidden" alt="Preview ilustrasi misi">
+              <div data-upload-placeholder class="relative z-10 flex flex-col items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 mb-1"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" /></svg>
                 <span class="text-[9.5px] font-bold">Upload</span>
               </div>
-            </div>
-
-            <div class="flex-1 flex flex-col">
-              <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
-              <textarea rows="3" class="mission-text-input w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" placeholder="Contoh: Sudahkah mencium ibumu hari ini?" required></textarea>
+              <span data-replace-label class="absolute z-10 bottom-1 left-1 right-1 text-center text-[10px] font-bold text-white bg-slate-900/60 rounded px-1 py-0.5 hidden">Ganti gambar</span>
             </div>
           </div>
-          
-          <button type="button" onclick="removeMission(this)" class="mt-6 sm:mt-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-[10px] transition shrink-0" title="Hapus Misi">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>
-          </button>
-        `;
-        
-        missionListContainer.appendChild(newItem);
-        updateMissionNumbers();
-      });
+          <div class="flex-1 flex flex-col">
+            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">Teks Misi</label>
+            <textarea rows="3" data-field="mission_text" class="mission-text-input w-full h-[100px] bg-[#F8FAFC] border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] resize-none shadow-sm transition" placeholder="Contoh: Sudahkah mencium ibumu hari ini?" required></textarea>
+          </div>
+        </div>
+        <button type="button" onclick="removeMission(this)" class="mt-6 sm:mt-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-[10px] transition shrink-0" title="Hapus Misi">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79" /></svg>
+        </button>`;
+      missionListContainer.appendChild(item);
+      setupMissionUpload(item);
+      syncMissionIndexes();
     }
 
-    function removeMission(btn) {
-      const item = btn.closest('.mission-item');
-      if (item) {
-        item.remove();
-        updateMissionNumbers();
+    function removeMission(button) {
+      const item = button.closest('.mission-item');
+      if (item) item.remove();
+      syncMissionIndexes();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('#missionListContainer .mission-item').forEach(setupMissionUpload);
+      if (missionListContainer && missionListContainer.querySelectorAll('.mission-item').length === 0) {
+        addMissionItem();
       }
-    }
-
-    function updateMissionNumbers() {
-      const items = document.querySelectorAll('.mission-item .mission-number');
-      items.forEach((span, index) => {
-        span.textContent = index + 1;
-      });
-    }
+      syncMissionIndexes();
+      addMissionBtn?.addEventListener('click', addMissionItem);
+    });
   </script>
 
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->

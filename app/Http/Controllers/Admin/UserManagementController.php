@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Child;
 use App\Models\User;
 use App\Support\ActivityLog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -128,6 +129,20 @@ class UserManagementController extends Controller
             'totalOrangTua' => User::where('role', 'parent')->count(),
             'totalAnak' => $children->reject->trashed()->count(),
         ]);
+    }
+
+    /**
+     * "Aktifkan Kembali" on a Nonaktif child (D-65): undoes the parent's delete, so the
+     * child shows again on the parent's pages with all its history (deleting only hid it, D-07).
+     * The child's updated_at is left alone, so this doesn't look like a profile edit (D-30).
+     */
+    public function reactivate(int $childId): RedirectResponse
+    {
+        $child = Child::onlyTrashed()->findOrFail($childId);
+        Child::withoutTimestamps(fn () => $child->restore());
+
+        return redirect()->route('admin.users.children')
+            ->with('success', "Profil anak {$child->name} aktif kembali dan muncul lagi di halaman orang tuanya.");
     }
 
     /**

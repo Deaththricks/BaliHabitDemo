@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Child;
 use App\Models\Story;
 use App\Support\ActivityLog;
+use App\Support\MissionRewards;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Http\RedirectResponse;
@@ -23,8 +24,11 @@ use Illuminate\View\View;
  * Story pages (D-31): a story is picked on Halaman Baca (?cerita=<story_id>, from
  * Belajar Bersama) and then the pages open only in order: Baca -> Refleksi -> Misi ->
  * Rekap (a "story run" in the session). Anything else goes back to Belajar Bersama with
- * a "Pilih Cerita Dulu" popup. Baca counts reads (finishReading()), Refleksi and Misi
- * save the child's answers, Rekap shows them. Stars follow Child::starTotals().
+ * a "Pilih Cerita Dulu" popup. Baca shows the story's pages from Story Management and
+ * counts reads (finishReading()), Refleksi saves the child's answers, Rekap shows them.
+ * Stars follow Child::starTotals().
+ * The Misi page is Gandhi's (MissionProgressController, D-63): it saves each answer
+ * itself and reads this same story run, so it also opens only at step 3 for this kid (D-68).
  */
 class ChildProgressController extends Controller
 {
@@ -42,20 +46,12 @@ class ChildProgressController extends Controller
 
     private const STEP_REKAP = 4;
 
-    private const MISSION_START_KEY = 'mission_started_at';
-
     private const REFLECTION_START_KEY = 'reflection_started_at';
 
     /** Session key of the one-time read tickets from Halaman Baca (see readingPage()). */
     private const READ_TICKETS_KEY = 'read_tickets';
 
     private const READ_TICKETS_MAX = 5;
-
-    /**
-     * Session key of badges a Misi save just gave (D-47): {child, badges: [badge ids]}.
-     * Kept (not flashed) until that child's Rekap shows the "Lencana Baru!" popup once.
-     */
-    private const NEW_BADGES_KEY = 'new_badges';
 
     public function progress(Request $request): View|RedirectResponse
     {
@@ -172,6 +168,26 @@ class ChildProgressController extends Controller
             return $this->pickStoryFirst();
         }
 
+        // The story's pages from Story Management (Gandhi's, D-63): text in 3 languages,
+        // picture and audio per page. A story without pages can't be read yet.
+        $storageUrl = static fn (?string $path): string => $path ? asset('storage/'.ltrim($path, '/')) : '';
+        $storyPages = $story->pages()
+            ->get()
+            ->map(fn ($page) => [
+                'pageId' => (int) $page->page_id,
+                'pageNumber' => (int) $page->page_number,
+                'adegan' => 'Halaman '.$page->page_number,
+                'bali' => $page->balinese_text ?? '',
+                'indo' => $page->indonesian_text ?? '',
+                'eng' => $page->english_text ?? '',
+                'image' => $storageUrl($page->illustration),
+                'audioBali' => $storageUrl($page->balinese_audio),
+                'audioIndo' => $storageUrl($page->indonesian_audio),
+                'audioEng' => $storageUrl($page->english_audio),
+            ])
+            ->values();
+        abort_if($storyPages->isEmpty(), 404, 'Cerita ini belum memiliki halaman baca.');
+
         $readTicket = Str::random(40);
         $tickets = collect(session(self::READ_TICKETS_KEY, []))
             ->put($readTicket, [
@@ -186,6 +202,7 @@ class ChildProgressController extends Controller
         return view('user.halaman_baca', [
             'child' => $child,
             'storyTitle' => $story->title,
+            'storyPages' => $storyPages,
             'readTicket' => $readTicket,
         ]);
     }
@@ -289,7 +306,7 @@ class ChildProgressController extends Controller
         if ($questionIds->isEmpty()) {
             $this->unlockStep($child->child_id, $story->story_id, self::STEP_MISI);
 
-            return redirect()->route('missions.show');
+            return redirect()->route('mission-progress.show');
         }
 
         $answers = $this->validatedAnswers($request, $questionIds);
@@ -301,7 +318,7 @@ class ChildProgressController extends Controller
         DB::transaction(fn () => $this->saveTry('reflection', $childId, $storyId, $answers, 100, $startedAt), 3);
         $this->unlockStep($childId, $storyId, self::STEP_MISI);
 
-        return redirect()->route('missions.show');
+        return redirect()->route('mission-progress.show');
     }
 
     /**
@@ -310,7 +327,8 @@ class ChildProgressController extends Controller
      * - right answers from the best Refleksi try
      * - a progress bar from the kid's total stars to the next badge
      * - Frekuensi Baca = story_progress.read_count
-     * Opens after Misi in this run, or when the kid finished this story's Misi before (D-31).
+     * Opens once the kid finished this story's Misi (all missions answered, now or before),
+     * or straight after Refleksi when the story has no missions (D-31, D-63).
      */
     public function recapPage(Request $request): View|RedirectResponse
     {
@@ -379,7 +397,7 @@ class ChildProgressController extends Controller
             ->where('story_id', $storyId)
             ->value('read_count');
 
-        // Just came from a Misi save that gave no stars because the story is full (D-29).
+        // Just finished a Misi try that gave no stars because the story is full (D-29).
         $missionResult = session('mission_result');
         $showFullPopup = is_array($missionResult)
             && ($missionResult['gained'] ?? null) === 0
@@ -388,7 +406,7 @@ class ChildProgressController extends Controller
         return view('user.rekap_cerita', [
             'child' => $child,
             'showFullPopup' => $showFullPopup,
-            'newBadges' => $this->takeNewBadges($childId),
+            'newBadges' => MissionRewards::takeNewBadges($childId),
             'readCount' => $readCount,
             'storyFinished' => $storyFinished,
             'storyId' => $storyId, // "Coba Lagi" opens this story's Baca page again
@@ -401,140 +419,6 @@ class ChildProgressController extends Controller
             'nextBadge' => $nextBadge,
             'lastBadge' => $lastBadge,
         ]);
-    }
-
-    /**
-     * Halaman Misi: the open story's missions, in the admin's order.
-     * After saving, the page shows the result popup ($result, see saveMissions()).
-     */
-    public function missionPage(Request $request): View|RedirectResponse
-    {
-        $child = $this->activeChild($request);
-        if ($child instanceof RedirectResponse) {
-            return $child;
-        }
-
-        $story = $this->runStory($child, self::STEP_MISI);
-        if (! $story) {
-            return $this->pickStoryFirst();
-        }
-
-        $missions = $this->storyMissions($story->story_id)->map(fn ($mission) => [
-            'id' => (int) $mission->mission_id,
-            'text' => $mission->mission_text,
-        ]);
-        if ($missions->isEmpty()) {
-            // Nothing to do: Rekap may open straight away.
-            $this->unlockStep($child->child_id, $story->story_id, self::STEP_REKAP);
-        }
-
-        // The try starts when the page opens; saveMissions() stores it as started_at.
-        session([self::MISSION_START_KEY => now()->toDateTimeString()]);
-
-        return view('user.halaman_misi', [
-            'child' => $child,
-            'storyTitle' => $story->title,
-            'missions' => $missions,
-            'starsPerMission' => Child::STARS_PER_MISSION,
-            'result' => session('mission_result'),
-        ]);
-    }
-
-    /**
-     * Saves one finished mission try for the open child and story: a mission_attempts
-     * row (status completed) plus one mission_answers row per mission
-     * (1 = "Sudah!", 0 = "Nanti Saja"). The page sends this once, after the last mission,
-     * so an unfinished try is never saved.
-     * The popup then shows the stars gained by the star rule (Child::starTotals()):
-     * the difference to the child's best try before, never less than 0.
-     */
-    public function saveMissions(Request $request): RedirectResponse
-    {
-        $child = $this->activeChild($request);
-        if ($child instanceof RedirectResponse) {
-            return $child;
-        }
-
-        $story = $this->runStory($child, self::STEP_MISI);
-        if (! $story) {
-            return $this->pickStoryFirst();
-        }
-
-        $missionIds = $this->storyMissions($story->story_id)->pluck('mission_id')->map(fn ($id) => (int) $id);
-        if ($missionIds->isEmpty()) {
-            $this->unlockStep($child->child_id, $story->story_id, self::STEP_REKAP);
-
-            return redirect()->route('missions.show');
-        }
-
-        $answers = $this->validatedAnswers($request, $missionIds);
-        $childId = $child->child_id;
-        $storyId = $story->story_id;
-        $startedAt = session(self::MISSION_START_KEY);
-
-        $result = DB::transaction(function () use ($childId, $storyId, $answers, $missionIds, $startedAt) {
-            $bestBefore = Child::bestMissionsDone([$childId])[$childId][$storyId] ?? 0;
-
-            $done = count(array_filter($answers, fn ($answer) => (bool) $answer));
-            // mission_progress = % marked "Sudah"
-            $this->saveTry('mission', $childId, $storyId, $answers, (int) round($done / count($answers) * 100), $startedAt);
-
-            $bestAfter = Child::bestMissionsDone([$childId])[$childId][$storyId] ?? 0;
-
-            // New stars can reach a badge: give it now, in the same save (D-46), and note
-            // which badges are new, for Rekap's "Lencana Baru!" popup (D-47).
-            $earned = fn () => DB::table('child_badges')->where('child_id', $childId)->pluck('badge_id')->map(fn ($id) => (int) $id);
-            $earnedBefore = $earned();
-            Child::awardBadges([$childId]);
-            $newBadges = $earned()->diff($earnedBefore)->values()->all();
-
-            return [
-                'gained' => ($bestAfter - $bestBefore) * Child::STARS_PER_MISSION,
-                'full' => $bestAfter >= $missionIds->count(),
-                'done' => $done,                  // "Sudah" in this try, for the popup text
-                'total' => $missionIds->count(),
-                'new_badges' => $newBadges,
-            ];
-        }, 3);
-        $this->unlockStep($childId, $storyId, self::STEP_REKAP);
-        $this->rememberNewBadges($childId, $result['new_badges']);
-        unset($result['new_badges']);
-
-        // No new stars because the story is already full: the "Bintang Sudah Penuh" popup
-        // shows on Rekap Cerita instead (D-29). Otherwise the Misi page shows its popup.
-        $fullAlready = $result['gained'] === 0 && $result['full'];
-
-        return redirect()->route($fullAlready ? 'stories.recap' : 'missions.show')->with('mission_result', $result);
-    }
-
-    /** Adds badges a Misi save just gave to the list Rekap shows once (D-47). */
-    private function rememberNewBadges(int $childId, array $badgeIds): void
-    {
-        if ($badgeIds === []) {
-            return;
-        }
-
-        $saved = session(self::NEW_BADGES_KEY);
-        $earlier = is_array($saved) && ($saved['child'] ?? null) === $childId ? $saved['badges'] : [];
-        session([self::NEW_BADGES_KEY => ['child' => $childId, 'badges' => array_values(array_unique([...$earlier, ...$badgeIds]))]]);
-    }
-
-    /**
-     * The badges this child just got (name, description, icon), for Rekap's "Lencana Baru!"
-     * popup, taken out of the session so they show once. Another child's list stays.
-     */
-    private function takeNewBadges(int $childId): Collection
-    {
-        $saved = session(self::NEW_BADGES_KEY);
-        if (! is_array($saved) || ($saved['child'] ?? null) !== $childId) {
-            return collect();
-        }
-        session()->forget(self::NEW_BADGES_KEY);
-
-        return DB::table('badges')
-            ->whereIn('badge_id', $saved['badges'] ?? [])
-            ->orderBy('minimum_stars')
-            ->get(['name', 'description', 'icon']);
     }
 
     /**
@@ -551,7 +435,7 @@ class ChildProgressController extends Controller
         }
 
         if (! $this->runMatches($child->child_id, $storyId)) {
-            session([self::RUN_KEY => ['child' => $child->child_id, 'story' => $storyId, 'step' => self::STEP_BACA]]);
+            $this->putRun($child->child_id, $storyId, self::STEP_BACA);
         }
     }
 
@@ -562,7 +446,20 @@ class ChildProgressController extends Controller
     private function unlockStep(int $childId, string $storyId, int $step): void
     {
         $current = $this->runMatches($childId, $storyId) ? (int) session(self::RUN_KEY)['step'] : 0;
-        session([self::RUN_KEY => ['child' => $childId, 'story' => $storyId, 'step' => max($current, $step)]]);
+        $step = max($current, $step);
+
+        // A story without missions has nothing to do on Misi: Rekap opens straight away.
+        if ($step === self::STEP_MISI && ! DB::table('missions')->where('story_id', $storyId)->exists()) {
+            $step = self::STEP_REKAP;
+        }
+
+        $this->putRun($childId, $storyId, $step);
+    }
+
+    /** Saves the run (also read by the Misi page, MissionProgressController, D-68). */
+    private function putRun(int $childId, string $storyId, int $step): void
+    {
+        session([self::RUN_KEY => ['child' => $childId, 'story' => $storyId, 'step' => $step]]);
     }
 
     private function runMatches(int $childId, string $storyId): bool
@@ -618,15 +515,6 @@ class ChildProgressController extends Controller
             $row()->increment('read_count', 1, ['status' => 'completed', 'updated_at' => $now]);
             $row()->whereNull('completed_at')->update(['completed_at' => $now]);
         }, 3);
-    }
-
-    /** A story's missions as the admin ordered them (missions table, read only). */
-    private function storyMissions(string $storyId): Collection
-    {
-        return DB::table('missions')
-            ->where('story_id', $storyId)
-            ->orderBy('order_number')
-            ->get(['mission_id', 'mission_text']);
     }
 
     /** A story's reflection questions as the admin ordered them (reflections table, read only). */

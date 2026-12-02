@@ -55,15 +55,13 @@
 
     <!-- Gambar Hero Cerita -->
     <div class="w-full h-48 md:h-80 bg-gray-200 rounded-3xl mb-8 overflow-hidden shadow-sm">
-      <div id="hero-img" class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/alu_puuh.png') }}');"></div>
+      <div id="hero-img" class="w-full h-full bg-cover bg-center" @if ($story->cover_image) style="background-image: url('{{ asset('storage/' . $story->cover_image) }}');" @endif></div>
     </div>
 
     <!-- Judul & Deskripsi Singkat Cerita -->
     <div class="text-center mb-10">
-      <h1 id="judul-cerita" class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-3">I Alu Teken I Kedis Puuh</h1>
-      <p id="deskripsi-cerita" class="text-slate-500 text-sm md:text-base leading-relaxed max-w-lg mx-auto">
-        Cerita tentang kecerdikan untuk menjaga rumah dan alam.
-      </p>
+      <h1 id="judul-cerita" class="text-2xl md:text-3xl font-extrabold text-slate-900 mb-3">{{ $story->title }}</h1>
+      <p id="deskripsi-cerita" class="text-slate-500 text-sm md:text-base leading-relaxed max-w-lg mx-auto">{{ $story->description }}</p>
     </div>
 
     <!-- Section: Tentang Cerita -->
@@ -72,9 +70,7 @@
         <div class="w-1.5 h-5 bg-[#10B981] rounded-full"></div>
         <h2 class="text-lg font-bold text-slate-900">Tentang Cerita</h2>
       </div>
-      <p id="tentang-cerita" class="text-slate-600 text-sm leading-relaxed">
-        Di sebuah tegalan yang hijau di Bali, tumbuh berbagai macam tumbuhan. Pohon-pohon besar berdiri rindang, tempat burung-burung bernyanyi dan mencari perlindungan dengan penuh kedamaian.
-      </p>
+      <p id="tentang-cerita" class="text-slate-600 text-sm leading-relaxed">{{ $story->description }}</p>
     </div>
 
     <!-- Section: Preview Cerita -->
@@ -94,14 +90,20 @@
 
         <!-- Gambar Cover Kecil -->
         <div class="relative w-full md:w-32 h-40 bg-gray-200 rounded-2xl overflow-hidden flex-shrink-0">
-          <div id="preview-img" class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/alu_puuh.png') }}');"></div>
-          <div class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">Hal 1</div>
+          <div id="preview-img" class="w-full h-full bg-cover bg-center"
+            @if ($previewPage && $previewPage->illustration)
+              style="background-image: url('{{ asset('storage/' . $previewPage->illustration) }}');"
+            @elseif ($story->cover_image)
+              style="background-image: url('{{ asset('storage/' . $story->cover_image) }}');"
+            @endif
+          ></div>
+          <div class="absolute bottom-2 right-2 bg-black/60 text-white text-[10px] font-bold px-2 py-1 rounded-lg backdrop-blur-sm">Hal {{ $previewPage?->page_number ?? '-' }}</div>
         </div>
 
         <!-- Konten Bahasa -->
         <div class="flex-grow flex flex-col gap-4">
           <div class="flex justify-between items-center border-b border-gray-100 pb-2">
-            <span class="text-[#10B981] font-bold text-xs">Halaman 1 dari 10</span>
+            <span class="text-[#10B981] font-bold text-xs">Halaman {{ $previewPage?->page_number ?? '-' }} dari {{ $story->pages_count }}</span>
             <span class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Preview</span>
           </div>
 
@@ -113,7 +115,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
-            <p id="teks-bali" class="text-slate-600 text-[11px] italic leading-relaxed">"Ring alas sane gadang ring bali, mentik sarwa entik-entikan"</p>
+            <p id="teks-bali" class="text-slate-600 text-[11px] italic leading-relaxed">{{ $previewPage?->balinese_text ?: 'Preview Bahasa Bali belum tersedia.' }}</p>
           </div>
 
           <!-- Bahasa Indonesia -->
@@ -124,7 +126,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
-            <p id="teks-indo" class="text-slate-600 text-[11px] italic leading-relaxed">"Di sebuah tegalan yang hijau di bali, tumbuh berbagai macam tumbuhan.."</p>
+            <p id="teks-indo" class="text-slate-600 text-[11px] italic leading-relaxed">{{ $previewPage?->indonesian_text ?: 'Preview Bahasa Indonesia belum tersedia.' }}</p>
           </div>
 
           <!-- Bahasa Inggris -->
@@ -135,7 +137,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" /></svg>
               </button>
             </div>
-            <p id="teks-inggris" class="text-slate-600 text-[11px] italic leading-relaxed">"In a green filed in bali, a wide variety of plants grow."</p>
+            <p id="teks-inggris" class="text-slate-600 text-[11px] italic leading-relaxed">{{ $previewPage?->english_text ?: 'English preview is not available yet.' }}</p>
           </div>
 
         </div>
@@ -211,64 +213,6 @@
       </div>
     </div>
   </div>
-
-  <!-- ================= SCRIPT DINAMIS DETAIL CERITA ================= -->
-  <script>
-    const databaseCerita = {
-      "alu-puuh": {
-        judul: "I Alu Teken I Kedis Puuh",
-        deskripsi: "Tentang kecerdikan menjaga rumah dan alam.",
-        tentang: "Di sebuah tegalan yang hijau di Bali, tumbuh berbagai macam tumbuhan. Pohon-pohon besar berdiri rindang, tempat burung-burung bernyanyi dan mencari perlindungan dengan penuh kedamaian.",
-        gambar: "{{ asset('assets/images/alu_puuh.png') }}",
-        bali: '"Ring alas sane gadang ring bali, mentik sarwa entik-entikan."',
-        indo: '"Di sebuah tegalan yang hijau di Bali, tumbuh berbagai macam tumbuhan."',
-        inggris: '"In a green field in Bali, a wide variety of plants grow."'
-      },
-      "lutung-kekua": {
-        judul: "I Lutung Teken I Kekua",
-        deskripsi: "Tentang kepedulian dan menjaga lingkungan.",
-        tentang: "Kisah persahabatan antara lutung yang cerdik dan kekua yang sabar dalam menghadapi tantangan serta menjaga kebersihan lingkungan hutan.",
-        gambar: "{{ asset('assets/images/lutung_kekua.png') }}",
-        bali: '"Bikas tresna asih ring sarwa urip pinaka tetamian luhur."',
-        indo: '"Sikap saling menyayangi sesama makhluk hidup adalah warisan luhur."',
-        inggris: '"Loving attitude towards all living things is a noble heritage."'
-      },
-      "lipi-selem": {
-        judul: "Lipi Selem Bukit",
-        deskripsi: "Pentingnya alam dan lingkungan.",
-        tentang: "Petualangan di bukit hijau Bali yang mengajarkan anak-anak pentingnya menjaga keseimbangan ekosistem alam.",
-        gambar: "{{ asset('assets/images/lelipi_selem.png') }}",
-        bali: '"Rahina wengi nglimbakang pakaryan melah ring bukit sane Asri."',
-        indo: '"Siang malam merawat keindahan alam di bukit yang asri."',
-        inggris: '"Day and night preserving the natural beauty of the lush hill."'
-      },
-      "lutung-pecalang": {
-        judul: "I Lutung Dadi Pecalang",
-        deskripsi: "Penjaga yang berusaha memahami masalah.",
-        tentang: "Kisah lucu sekaligus mendidik ketika sang lutung bertugas menjaga ketertiban desa adat dengan cara yang unik.",
-        gambar: "{{ asset('assets/images/lutung_pecalang.png') }}",
-        bali: '"Dados pecalang patut pageh ring swadarmaning desa."',
-        indo: '"Menjadi pecalang harus teguh pada kewajiban menjaga desa."',
-        inggris: '"Being a traditional security guard requires firmness in village duties."'
-      }
-    };
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const idCerita = urlParams.get('cerita');
-
-    if (idCerita && databaseCerita[idCerita]) {
-      const data = databaseCerita[idCerita];
-
-      document.getElementById('judul-cerita').innerText = data.judul;
-      document.getElementById('deskripsi-cerita').innerText = data.deskripsi;
-      document.getElementById('tentang-cerita').innerText = data.tentang;
-      document.getElementById('hero-img').style.backgroundImage = `url('${data.gambar}')`;
-      document.getElementById('preview-img').style.backgroundImage = `url('${data.gambar}')`;
-      document.getElementById('teks-bali').innerText = data.bali;
-      document.getElementById('teks-indo').innerText = data.indo;
-      document.getElementById('teks-inggris').innerText = data.inggris;
-    }
-  </script>
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
 </body>

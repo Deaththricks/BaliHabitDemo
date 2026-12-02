@@ -54,59 +54,25 @@
 
     <!-- Grid Kartu Cerita -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-12">
-
-      <!-- Kartu Cerita 1 -->
-      <div class="border border-emerald-100/50 rounded-2xl p-2 md:p-3 shadow-sm hover:shadow-md transition bg-white flex flex-col h-full">
-        <div class="w-full h-32 md:h-40 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-          <div class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/alu_puuh.png') }}')"></div>
+      @forelse ($stories as $story)
+        <div class="border border-emerald-100/50 rounded-2xl p-2 md:p-3 shadow-sm hover:shadow-md transition bg-white flex flex-col h-full">
+          <div class="w-full h-32 md:h-40 bg-gray-200 rounded-xl mb-3 overflow-hidden">
+            <div class="w-full h-full bg-cover bg-center"
+              @if ($story->cover_image) style="background-image: url('{{ asset('storage/' . $story->cover_image) }}')" @endif
+            ></div>
+          </div>
+          <h3 class="font-bold text-slate-900 text-sm leading-tight mb-1">{{ $story->title }}</h3>
+          <p class="text-[10px] md:text-xs text-slate-500 mb-4 flex-grow">{{ $story->description }}</p>
+          <a href="{{ route('public.stories.show', ['storyId' => $story->story_id]) }}" class="w-full py-2 rounded-full bg-emerald-50 text-[#10B981] font-bold text-xs flex justify-center items-center gap-1 hover:bg-emerald-100 transition mt-auto">
+            Lihat Cerita
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
+          </a>
         </div>
-        <h3 class="font-bold text-slate-900 text-sm leading-tight mb-1">I Alu Teken I Kedis Puuh</h3>
-        <p class="text-[10px] md:text-xs text-slate-500 mb-4 flex-grow">Tentang kecerdikan menjaga rumah dan alam.</p>
-        <a href="{{ url('/detail-cerita?cerita=alu-puuh') }}" class="w-full py-2 rounded-full bg-emerald-50 text-[#10B981] font-bold text-xs flex justify-center items-center gap-1 hover:bg-emerald-100 transition mt-auto">
-          Lihat Cerita
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-        </a>
-      </div>
-
-      <!-- Kartu Cerita 2 -->
-      <div class="border border-emerald-100/50 rounded-2xl p-2 md:p-3 shadow-sm hover:shadow-md transition bg-white flex flex-col h-full">
-        <div class="w-full h-32 md:h-40 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-          <div class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/lutung_kekua.png') }}')"></div>
+      @empty
+        <div class="col-span-2 lg:col-span-4 border border-emerald-100/50 rounded-2xl p-8 bg-white text-center text-sm text-slate-500">
+          Belum ada cerita yang dipublikasikan.
         </div>
-        <h3 class="font-bold text-slate-900 text-sm leading-tight mb-1">I Lutung Teken I Kekua</h3>
-        <p class="text-[10px] md:text-xs text-slate-500 mb-4 flex-grow">Tentang kepedulian dan menjaga lingkungan.</p>
-        <a href="{{ url('/detail-cerita?cerita=lutung-kekua') }}" class="w-full py-2 rounded-full bg-emerald-50 text-[#10B981] font-bold text-xs flex justify-center items-center gap-1 hover:bg-emerald-100 transition mt-auto">
-          Lihat Cerita
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-        </a>
-      </div>
-
-      <!-- Kartu Cerita 3 -->
-      <div class="border border-emerald-100/50 rounded-2xl p-2 md:p-3 shadow-sm hover:shadow-md transition bg-white flex flex-col h-full">
-        <div class="w-full h-32 md:h-40 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-          <div class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/lelipi_selem.png') }}')"></div>
-        </div>
-        <h3 class="font-bold text-slate-900 text-sm leading-tight mb-1">Lipi Selem Bukit</h3>
-        <p class="text-[10px] md:text-xs text-slate-500 mb-4 flex-grow">Pentingnya alam dan lingkungan.</p>
-        <a href="{{ url('/detail-cerita?cerita=lipi-selem') }}" class="w-full py-2 rounded-full bg-emerald-50 text-[#10B981] font-bold text-xs flex justify-center items-center gap-1 hover:bg-emerald-100 transition mt-auto">
-          Lihat Cerita
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-        </a>
-      </div>
-
-      <!-- Kartu Cerita 4 -->
-      <div class="border border-emerald-100/50 rounded-2xl p-2 md:p-3 shadow-sm hover:shadow-md transition bg-white flex flex-col h-full">
-        <div class="w-full h-32 md:h-40 bg-gray-200 rounded-xl mb-3 overflow-hidden">
-          <div class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('assets/images/lutung_pecalang.png') }}')"></div>
-        </div>
-        <h3 class="font-bold text-slate-900 text-sm leading-tight mb-1">I Lutung Dadi Pecalang</h3>
-        <p class="text-[10px] md:text-xs text-slate-500 mb-4 flex-grow">Penjaga yang berusaha memahami masalah.</p>
-        <a href="{{ url('/detail-cerita?cerita=lutung-pecalang') }}" class="w-full py-2 rounded-full bg-emerald-50 text-[#10B981] font-bold text-xs flex justify-center items-center gap-1 hover:bg-emerald-100 transition mt-auto">
-          Lihat Cerita
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-        </a>
-      </div>
-
+      @endforelse
     </div>
 
     <!-- Kotak CTA -->

@@ -67,13 +67,13 @@
 
     <!-- HEADER NAVIGASI CERITA -->
     <div class="flex justify-between items-center mb-5 bg-white/50 py-2 rounded-2xl">
-      <a href="{{ url('/belajar-bersama') }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#10B981] font-bold text-[13px] md:text-sm transition cursor-pointer">
+      <a href="{{ url('/belajar-bersama') . '?anak=' . $child->child_id }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#10B981] font-bold text-[13px] md:text-sm transition cursor-pointer">
         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" /></svg>
-        I Alu Teken I Kedis Puuh
+        {{ $storyTitle ?? 'Kembali ke cerita' }}
       </a>
       <div class="bg-emerald-50 text-[#10B981] font-extrabold text-xs px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-emerald-100">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-3.5 h-3.5"><path d="M11.25 4.533A9.707 9.707 0 006 3a9.735 9.735 0 00-3.25.555.75.75 0 00-.5.707v14.25a.75.75 0 001 .707A8.237 8.237 0 016 18.75c1.995 0 3.823.707 5.25 1.886V4.533zM12.75 20.636A8.214 8.214 0 0118 18.75c1.68 0 3.282.466 4.75 1.293a.75.75 0 001-.707V5.262a.75.75 0 00-.5-.707A9.735 9.735 0 0018 3a9.707 9.707 0 00-5.25 1.533v16.103z" /></svg>
-        <span id="page-indicator-text">1/10</span>
+        <span id="page-indicator-text">{{ $storyPages->count() }} halaman</span>
       </div>
     </div>
 
@@ -305,6 +305,8 @@
   @endif
 
   <script src="{{ asset('assets/js/script.js') }}"></script>
+  <!-- Halaman cerita dari database (Story Management), lihat ChildProgressController::readingPage -->
+  <script>window.storyPages = @json($storyPages);</script>
   <script src="{{ asset('assets/js/halaman_baca.js') }}"></script>
   <!-- Form logout (POST + CSRF): dipakai tombol "Ya, Keluar" -->
   <form id="logoutForm" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>

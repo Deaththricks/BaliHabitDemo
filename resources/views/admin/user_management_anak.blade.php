@@ -181,6 +181,12 @@
           <p class="text-slate-500 text-[13.5px]">Kelola data orang tua dan anak di BaliHabit.</p>
         </div>
 
+        @if (session('success'))
+          <div class="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-semibold text-[#059669]" role="status">
+            {{ session('success') }}
+          </div>
+        @endif
+
         <!-- Tombol Tab (Orang Tua / Anak / Aktivitas Pengguna) -->
         <div class="inline-flex flex-wrap bg-slate-100 p-1.5 rounded-[16px] w-fit gap-1 mt-2">
           <!-- Tab Tidak Aktif (Orang Tua) -->
@@ -401,6 +407,13 @@
                     <div id="modalAnakStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></div> <span id="modalAnakStatusText">Aktif</span>
                   </span>
                   <span id="modalAnakStatusSejak" class="text-[12px] font-medium text-slate-400 hidden"></span>
+                  {{-- Nonaktif only: undo the parent's delete (D-65). The script fills in the child's address. --}}
+                  <form id="reactivateForm" method="POST" class="hidden mt-2" data-action-template="{{ route('admin.users.children.reactivate', ['childId' => '__ID__']) }}">
+                    @csrf
+                    <button type="submit" class="px-3.5 py-2 rounded-[10px] bg-[#10B981] hover:bg-[#059669] text-white font-bold text-[12.5px] shadow-sm transition">
+                      Aktifkan Kembali
+                    </button>
+                  </form>
                 </div>
               </div>
             </div>
@@ -558,6 +571,9 @@
           const sejak = document.getElementById('modalAnakStatusSejak');
           sejak.innerText = anak.nonaktifSejak ? `sejak ${anak.nonaktifSejak}` : '';
           sejak.classList.toggle('hidden', anak.aktif);
+          const reactivateForm = document.getElementById('reactivateForm');
+          reactivateForm.action = reactivateForm.dataset.actionTemplate.replace('__ID__', anak.id);
+          reactivateForm.classList.toggle('hidden', anak.aktif);
           document.getElementById('modalAnakOrtu').innerText = anak.ortu;
           document.getElementById('modalAnakOrtu').title = anak.ortu;
           document.getElementById('modalAnakBintang').innerText = `${anak.bintang} Bintang`;

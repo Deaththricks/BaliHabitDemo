@@ -211,9 +211,9 @@
             <label class="block text-[13.5px] font-bold text-[#0F172A] mb-2">
               Urutan Halaman <span class="text-red-500">*</span>
             </label>
-            <input type="number" id="pageNumber" name="page_number" min="1" max="8" step="1" value="{{ old('page_number', ((int) $story->pages->max('page_number')) + 1) }}" placeholder="Masukkan urutan halaman..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
+            <input type="number" id="pageNumber" name="page_number" min="1" max="12" step="1" value="{{ old('page_number', $nextPageNumber) }}" placeholder="Masukkan urutan halaman..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition" required>
             <p class="text-[12px] font-medium text-slate-400 mt-2">
-              Masukkan urutan halaman sesuai alur cerita. Nomor halaman 1 sampai 8 dan tidak boleh duplikat.
+              Masukkan urutan halaman sesuai alur cerita. Nomor halaman 1 sampai 12 dan tidak boleh duplikat. Saat ini {{ $story->pages->count() }} dari 12 halaman.
             </p>
             @error('page_number')
               <p class="text-[12px] font-medium text-red-500 mt-1">{{ $message }}</p>
@@ -256,9 +256,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Bali <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksBali" name="balinese_text" rows="4" maxlength="500" placeholder="Masukkan teks dalam Bahasa Bali..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('balinese_text') }}</textarea>
+                <textarea id="teksBali" name="balinese_text" rows="4" maxlength="5000" placeholder="Masukkan teks dalam Bahasa Bali..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('balinese_text') }}</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countBali" class="text-[11.5px] font-bold text-slate-400">0/500</span>
+                  <span id="countBali" class="text-[11.5px] font-bold text-slate-400">0/5000</span>
                 </div>
                 @error('balinese_text')
                   <p class="text-[12px] font-medium text-red-500 mt-1">{{ $message }}</p>
@@ -303,9 +303,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   Teks Bahasa Indonesia <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksIndo" name="indonesian_text" rows="4" maxlength="500" placeholder="Masukkan teks dalam Bahasa Indonesia..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('indonesian_text') }}</textarea>
+                <textarea id="teksIndo" name="indonesian_text" rows="4" maxlength="5000" placeholder="Masukkan teks dalam Bahasa Indonesia..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('indonesian_text') }}</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countIndo" class="text-[11.5px] font-bold text-slate-400">0/500</span>
+                  <span id="countIndo" class="text-[11.5px] font-bold text-slate-400">0/5000</span>
                 </div>
                 @error('indonesian_text')
                   <p class="text-[12px] font-medium text-red-500 mt-1">{{ $message }}</p>
@@ -350,9 +350,9 @@
                 <label class="block text-[12.5px] font-bold text-[#0F172A] mb-2">
                   English Text <span class="text-red-500">*</span>
                 </label>
-                <textarea id="teksEn" name="english_text" rows="4" maxlength="500" placeholder="Enter the text in English..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('english_text') }}</textarea>
+                <textarea id="teksEn" name="english_text" rows="4" maxlength="5000" placeholder="Enter the text in English..." class="w-full bg-white border border-slate-200 rounded-[12px] px-4 py-3 text-[13.5px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] transition resize-none" required>{{ old('english_text') }}</textarea>
                 <div class="flex justify-end mt-1">
-                  <span id="countEn" class="text-[11.5px] font-bold text-slate-400">0/500</span>
+                  <span id="countEn" class="text-[11.5px] font-bold text-slate-400">0/5000</span>
                 </div>
                 @error('english_text')
                   <p class="text-[12px] font-medium text-red-500 mt-1">{{ $message }}</p>
@@ -660,9 +660,10 @@
 
       const updateCounter = () => {
         const length = input.value.length;
-        counter.textContent = `${length}/500`;
-        counter.classList.toggle('text-red-500', length >= 500);
-        counter.classList.toggle('text-slate-400', length < 500);
+        const maxLength = input.maxLength || 5000;
+        counter.textContent = `${length}/${maxLength}`;
+        counter.classList.toggle('text-red-500', length >= maxLength);
+        counter.classList.toggle('text-slate-400', length < maxLength);
       };
 
       updateCounter();

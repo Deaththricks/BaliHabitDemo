@@ -186,25 +186,47 @@
           </a>
         </div>
 
+        @if (session('success'))
+          <div role="status" class="bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-[14px] px-5 py-3 text-[13px] font-semibold">
+            {{ session('success') }}
+          </div>
+        @endif
+
+        @if (session('error'))
+          <div role="alert" class="bg-red-50 border border-red-100 text-red-700 rounded-[14px] px-5 py-3 text-[13px] font-semibold flex items-start gap-3">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 flex-shrink-0 mt-0.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <div>
+              <p class="font-bold">Penghapusan Gagal</p>
+              <p class="font-medium mt-0.5">{{ session('error') }}</p>
+            </div>
+          </div>
+        @endif
+
         <!-- Kartu Tabel Daftar Misi -->
         <div class="bg-white border border-slate-100 rounded-[24px] shadow-sm p-7 flex flex-col gap-6 mt-2">
           
           <!-- Header Search Bar -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <!-- Search Bar -->
-            <div class="relative w-full sm:w-[320px]">
-              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
-                </svg>
-              </span>
-              <input 
-                id="searchInput"
-                type="text" 
-                placeholder="Cari cerita..." 
-                class="w-full bg-slate-50 border border-slate-200 rounded-[12px] pl-10 pr-4 py-2.5 text-[13px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white transition"
-              >
-            </div>
+            <form id="missionFilterForm" method="GET" action="{{ route('admin.missions.index') }}" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="relative w-full sm:w-[320px]">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                  </svg>
+                </span>
+                <input
+                  id="missionSearchInput"
+                  name="search"
+                  type="search"
+                  value="{{ $search }}"
+                  placeholder="Cari cerita..."
+                  autocomplete="off"
+                  class="w-full bg-slate-50 border border-slate-200 rounded-[12px] pl-10 pr-14 py-2.5 text-[13px] font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#10B981]/20 focus:border-[#10B981] focus:bg-white transition">
+
+              </div>
+            </form>
           </div>
 
           <!-- Tabel Data Misi -->
@@ -220,155 +242,87 @@
                 </tr>
               </thead>
               <tbody id="tableBody" class="divide-y divide-slate-50 text-[13.5px] font-medium text-[#0F172A]">
-                
-                <!-- Baris 1: I Alu Teken I Kedis Puuh (story=1) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] text-center">1</td>
-                  <td class="py-4 px-4">
-                    <span class="font-extrabold text-[#0F172A]">I Alu Teken I Kedis Puuh</span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-blue-50 text-blue-600 border border-blue-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      3 Misi
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-amber-50 text-amber-600 border border-amber-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 text-amber-500">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                      </svg>
-                      6 Bintang
-                    </span>
-                  </td>
-                  <td class="py-4 px-4">
-                    <div class="flex items-center justify-center gap-2">
-                      <a href="{{ url('/admin/edit-misi') }}?story=1" title="Edit" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <a href="{{ url('/admin/lihat-misi') }}?story=1" title="Lihat" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </a>
-                      <button type="button" onclick="openDeleteModal()" title="Hapus" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                @forelse ($stories as $index => $story)
+                  <tr class="hover:bg-slate-50/50 transition">
+                    <td class="py-4 px-4 text-slate-400 font-bold text-[12px] text-center">
+                      {{ $stories->firstItem() + $index }}
+                    </td>
 
-                <!-- Baris 2: Lelipi Selem Bukit (story=2) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] text-center">2</td>
-                  <td class="py-4 px-4">
-                    <span class="font-extrabold text-[#0F172A]">Lelipi Selem Bukit</span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-blue-50 text-blue-600 border border-blue-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      3 Misi
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-amber-50 text-amber-600 border border-amber-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 text-amber-500">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                      </svg>
-                      6 Bintang
-                    </span>
-                  </td>
-                  <td class="py-4 px-4">
-                    <div class="flex items-center justify-center gap-2">
-                      <a href="{{ url('/admin/edit-misi') }}?story=2" title="Edit" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <a href="{{ url('/admin/lihat-misi') }}?story=2" title="Lihat" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </a>
-                      <button type="button" onclick="openDeleteModal()" title="Hapus" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                    <td class="py-4 px-4">
+                      <span class="font-extrabold text-[#0F172A]">{{ $story->title }}</span>
+                    </td>
 
-                <!-- Baris 3: I Lutung Teken I Kekua (story=3) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] text-center">3</td>
-                  <td class="py-4 px-4">
-                    <span class="font-extrabold text-[#0F172A]">I Lutung Teken I Kekua</span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-blue-50 text-blue-600 border border-blue-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      2 Misi
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-amber-50 text-amber-600 border border-amber-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 text-amber-500">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                      </svg>
-                      4 Bintang
-                    </span>
-                  </td>
-                  <td class="py-4 px-4">
-                    <div class="flex items-center justify-center gap-2">
-                      <a href="{{ url('/admin/edit-misi') }}?story=3" title="Edit" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <a href="{{ url('/admin/lihat-misi') }}?story=3" title="Lihat" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </a>
-                      <button type="button" onclick="openDeleteModal()" title="Hapus" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                    <td class="py-4 px-4 text-center">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-blue-50 text-blue-600 border border-blue-100/50 text-[12px] font-extrabold whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {{ $story->missions_count }} Misi
+                      </span>
+                    </td>
 
-                <!-- Baris 4: I Lutung Dadi Pecalang (story=4) -->
-                <tr class="hover:bg-slate-50/50 transition">
-                  <td class="py-4 px-4 text-slate-400 font-bold text-[12px] text-center">4</td>
-                  <td class="py-4 px-4">
-                    <span class="font-extrabold text-[#0F172A]">I Lutung Dadi Pecalang</span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-blue-50 text-blue-600 border border-blue-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3 h-3">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                      3 Misi
-                    </span>
-                  </td>
-                  <td class="py-4 px-4 text-center">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-amber-50 text-amber-600 border border-amber-100/50 text-[12px] font-extrabold whitespace-nowrap">
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 text-amber-500">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
-                      </svg>
-                      6 Bintang
-                    </span>
-                  </td>
-                  <td class="py-4 px-4">
-                    <div class="flex items-center justify-center gap-2">
-                      <a href="{{ url('/admin/edit-misi') }}?story=4" title="Edit" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"/></svg>
-                      </a>
-                      <a href="{{ url('/admin/lihat-misi') }}?story=4" title="Lihat" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                      </a>
-                      <button type="button" onclick="openDeleteModal()" title="Hapus" class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-red-500 hover:text-red-500 hover:bg-red-50 transition shadow-sm bg-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
-                      </button>
-                    </div>
-                  </td>
-                </tr>
+                    <td class="py-4 px-4 text-center">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] bg-amber-50 text-amber-600 border border-amber-100/50 text-[12px] font-extrabold whitespace-nowrap">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-3 h-3 text-amber-500">
+                          <path d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                        </svg>
+                        {{ $story->missions_count * 2 }} Bintang
+                      </span>
+                    </td>
 
+                    <td class="py-4 px-4">
+                      <div class="flex items-center justify-center gap-2">
+                        <a href="{{ url('/admin/edit-misi') }}?story={{ urlencode($story->story_id) }}"
+                           title="Edit"
+                           class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" />
+                          </svg>
+                        </a>
+
+                        <a href="{{ url('/admin/lihat-misi') }}?story={{ urlencode($story->story_id) }}"
+                           title="Lihat"
+                           class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition shadow-sm bg-white">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                        </a>
+
+                        <form id="deleteMissionForm-{{ $story->story_id }}"
+                              action="{{ route('admin.missions.destroy', $story->story_id) }}"
+                              method="POST"
+                              class="hidden">
+                          @csrf
+                          @method('DELETE')
+                        </form>
+
+                        <button type="button"
+                                data-delete-form-id="deleteMissionForm-{{ $story->story_id }}"
+                                data-story-title="{{ $story->title }}"
+                                data-mission-count="{{ $story->missions_count }}"
+                                onclick="openDeleteModal(this)"
+                                title="Hapus seluruh misi dalam cerita ini"
+                                aria-label="Hapus seluruh misi dari {{ $story->title }}"
+                                class="w-8 h-8 flex items-center justify-center rounded-[10px] border border-slate-200 text-slate-500 hover:border-red-300 hover:text-red-500 hover:bg-red-50 transition shadow-sm bg-white">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                          </svg>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                @empty
+                  <tr>
+                    <td colspan="5" class="py-10 px-4 text-center text-slate-400 font-medium">
+                      @if ($search !== '')
+                    Tidak ada cerita yang cocok dengan pencarian "{{ $search }}".
+                  @else
+                    Belum ada cerita yang tersedia.
+                  @endif
+                    </td>
+                  </tr>
+                @endforelse
               </tbody>
             </table>
           </div>
@@ -376,23 +330,57 @@
           <!-- Footer Tabel: Informasi Data & Paginasi -->
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-slate-100 mt-2">
             <span class="text-[12px] font-medium text-slate-400">
-              Menampilkan <span class="font-extrabold text-[#0F172A]">1 – 4</span> dari <span class="font-extrabold text-[#0F172A]">4</span> cerita
+              Menampilkan
+              <span class="font-extrabold text-[#0F172A]">{{ $stories->firstItem() ?? 0 }} – {{ $stories->lastItem() ?? 0 }}</span>
+              dari
+              <span class="font-extrabold text-[#0F172A]">{{ $stories->total() }}</span>
+              cerita
             </span>
 
-            <!-- Tombol Paginasi -->
+            <!-- Pagination dari Laravel -->
             <div class="flex items-center gap-1.5">
-              <button type="button" class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-              </button>
-              <button type="button" class="w-8 h-8 rounded-lg bg-[#10B981] text-white text-[12px] font-extrabold flex items-center justify-center shadow-sm">1</button>
-              <button type="button" class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                </svg>
-              </button>
+              @if ($stories->onFirstPage())
+                <span aria-disabled="true" class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                  </svg>
+                </span>
+              @else
+                <a href="{{ $stories->previousPageUrl() }}" rel="prev" aria-label="Halaman sebelumnya" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                  </svg>
+                </a>
+              @endif
+
+              @foreach ($stories->getUrlRange(max(1, $stories->currentPage() - 2), min($stories->lastPage(), $stories->currentPage() + 2)) as $page => $url)
+                @if ($page === $stories->currentPage())
+                  <span aria-current="page" class="w-8 h-8 rounded-lg bg-[#10B981] text-white text-[12px] font-extrabold flex items-center justify-center shadow-sm">
+                    {{ $page }}
+                  </span>
+                @else
+                  <a href="{{ $url }}" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-500 text-[12px] font-bold flex items-center justify-center hover:border-[#10B981] hover:text-[#10B981] transition">
+                    {{ $page }}
+                  </a>
+                @endif
+              @endforeach
+
+              @if ($stories->hasMorePages())
+                <a href="{{ $stories->nextPageUrl() }}" rel="next" aria-label="Halaman berikutnya" class="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:border-[#10B981] hover:text-[#10B981] transition">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  </svg>
+                </a>
+              @else
+                <span aria-disabled="true" class="w-8 h-8 rounded-lg border border-slate-100 flex items-center justify-center text-slate-300 cursor-not-allowed">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-3.5 h-3.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  </svg>
+                </span>
+              @endif
             </div>
+          </div>
+
           </div>
 
         </div>
@@ -401,26 +389,30 @@
     </div>
   </main>
 
-  <!-- ================= POPUP KONFIRMASI HAPUS ================= -->
-  <div id="deleteModal" class="fixed inset-0 z-50 hidden">
-    <div id="deleteBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
+  <!-- ================= POPUP KONFIRMASI HAPUS SELURUH MISI ================= -->
+  <div id="deleteMissionModal" class="fixed inset-0 z-[70] hidden" aria-hidden="true">
+    <div id="deleteMissionBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm opacity-0 transition-opacity duration-300"></div>
     <div class="fixed inset-0 z-10 flex items-center justify-center p-4 sm:p-0">
-      <div id="deleteContent" class="relative bg-white rounded-[24px] shadow-xl w-full max-w-sm transform scale-95 opacity-0 transition-all duration-300 flex flex-col p-8 text-center">
+      <div id="deleteMissionContent" role="dialog" aria-modal="true" aria-labelledby="deleteMissionTitle" class="relative bg-white rounded-[24px] shadow-xl w-full max-w-md transform scale-95 opacity-0 transition-all duration-300 flex flex-col p-8 text-center">
         <div class="w-16 h-16 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto mb-5 border-[4px] border-red-100/50">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-8 h-8">
             <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
           </svg>
         </div>
-        <h3 class="text-[20px] font-extrabold text-[#0F172A] tracking-tight mb-2">Hapus Misi?</h3>
-        <p class="text-[13.5px] text-slate-500 font-medium mb-8 leading-relaxed">
-          Apakah Anda yakin ingin menghapus misi ini? Data yang dihapus tidak dapat dikembalikan lagi.
+        <h3 id="deleteMissionTitle" class="text-[20px] font-extrabold text-[#0F172A] tracking-tight mb-2">Hapus Seluruh Misi?</h3>
+        <p class="text-[13.5px] text-slate-500 font-medium mb-2 leading-relaxed">
+          Kamu akan menghapus <strong id="deleteMissionCount" class="text-red-600">0 misi</strong> dari cerita:
+        </p>
+        <p id="deleteMissionStoryTitle" class="text-[14px] font-extrabold text-[#0F172A] mb-3"></p>
+        <p class="text-[12.5px] text-slate-500 font-medium mb-8 leading-relaxed">
+          Data cerita di Story Management tetap tersimpan. Penghapusan seluruh misi tidak dapat dibatalkan.
         </p>
         <div class="flex items-center justify-center gap-3">
           <button type="button" onclick="closeDeleteModal()" class="flex-1 px-5 py-3 rounded-[12px] border border-slate-200 text-slate-600 text-[13.5px] font-bold hover:bg-slate-50 hover:text-[#0F172A] transition shadow-sm">
             Batal
           </button>
-          <button type="button" onclick="confirmDelete()" class="flex-1 px-5 py-3 rounded-[12px] bg-red-500 hover:bg-red-600 text-white text-[13.5px] font-bold transition shadow-sm shadow-red-500/20">
-            Hapus
+          <button type="button" onclick="confirmDeleteMissions()" class="flex-1 px-5 py-3 rounded-[12px] bg-red-500 hover:bg-red-600 text-white text-[13.5px] font-bold transition shadow-sm shadow-red-500/20">
+            Ya, Hapus Misi
           </button>
         </div>
       </div>
@@ -453,15 +445,30 @@
     </div>
   </div>
 
-  <!-- ================= SCRIPT ================= -->
+
+
+  <!-- ================= SCRIPT KONFIRMASI HAPUS MISI ================= -->
   <script>
-    // --- SCRIPT MODAL HAPUS MISI ---
-    function openDeleteModal() {
-      const modal = document.getElementById('deleteModal');
-      const backdrop = document.getElementById('deleteBackdrop');
-      const content = document.getElementById('deleteContent');
-      
+    let selectedMissionDeleteForm = null;
+
+    function openDeleteModal(button) {
+      const formId = button.dataset.deleteFormId;
+      selectedMissionDeleteForm = document.getElementById(formId);
+
+      if (!selectedMissionDeleteForm) return;
+
+      const modal = document.getElementById('deleteMissionModal');
+      const backdrop = document.getElementById('deleteMissionBackdrop');
+      const content = document.getElementById('deleteMissionContent');
+      const storyTitle = button.dataset.storyTitle || 'cerita ini';
+      const missionCount = Number(button.dataset.missionCount || 0);
+
+      document.getElementById('deleteMissionCount').textContent = `${missionCount} misi`;
+      document.getElementById('deleteMissionStoryTitle').textContent = storyTitle;
+
       modal.classList.remove('hidden');
+      modal.setAttribute('aria-hidden', 'false');
+
       setTimeout(() => {
         backdrop.classList.remove('opacity-0');
         content.classList.remove('scale-95', 'opacity-0');
@@ -470,41 +477,73 @@
     }
 
     function closeDeleteModal() {
-      const modal = document.getElementById('deleteModal');
-      const backdrop = document.getElementById('deleteBackdrop');
-      const content = document.getElementById('deleteContent');
-      
+      const modal = document.getElementById('deleteMissionModal');
+      const backdrop = document.getElementById('deleteMissionBackdrop');
+      const content = document.getElementById('deleteMissionContent');
+
       backdrop.classList.add('opacity-0');
       content.classList.remove('scale-100', 'opacity-100');
       content.classList.add('scale-95', 'opacity-0');
-      
+      modal.setAttribute('aria-hidden', 'true');
+
       setTimeout(() => {
         modal.classList.add('hidden');
+        selectedMissionDeleteForm = null;
       }, 300);
     }
 
-    function confirmDelete() {
-      // Logika penghapusan dari backend bisa ditambahkan di sini
-      closeDeleteModal();
+    function confirmDeleteMissions() {
+      if (!selectedMissionDeleteForm) return;
+      selectedMissionDeleteForm.submit();
     }
 
-    // --- SCRIPT LIVE SEARCH UNTUK TABEL MISI ---
-    const searchInput = document.querySelector('input[placeholder="Cari cerita..."]');
-    if (searchInput) {
-      searchInput.addEventListener('input', function() {
-        const query = this.value.toLowerCase().trim();
-        const rows = document.querySelectorAll('#tableBody tr');
+    document.addEventListener('keydown', function (event) {
+      const modal = document.getElementById('deleteMissionModal');
+      if (event.key === 'Escape' && modal && !modal.classList.contains('hidden')) {
+        closeDeleteModal();
+      }
+    });
+  </script>
 
-        rows.forEach(row => {
-          const text = row.innerText.toLowerCase();
-          if (text.includes(query)) {
-            row.style.display = '';
-          } else {
-            row.style.display = 'none';
+  <!-- ================= SCRIPT PENCARIAN ================= -->
+  <script>
+    // Pola pencarian mengikuti Story Management: GET + debounce.
+    document.addEventListener('DOMContentLoaded', function () {
+      const filterForm = document.getElementById('missionFilterForm');
+      const searchInput = document.getElementById('missionSearchInput');
+      let searchDebounceTimer = null;
+
+      if (!filterForm || !searchInput) return;
+
+      searchInput.addEventListener('input', function () {
+        window.clearTimeout(searchDebounceTimer);
+
+        // Jangan submit saat pengguna baru mengetik spasi di akhir kata.
+        // Ini memberi kesempatan untuk melanjutkan kata berikutnya.
+        if (/\s$/.test(searchInput.value)) return;
+
+        searchDebounceTimer = window.setTimeout(function () {
+          const currentSearch = searchInput.value.trim();
+          const submittedSearch = new URLSearchParams(window.location.search).get('search') || '';
+
+          // Hindari reload bila kata kunci belum berubah.
+          if (currentSearch !== submittedSearch) {
+            if (typeof filterForm.requestSubmit === 'function') {
+              filterForm.requestSubmit();
+            } else {
+              filterForm.submit();
+            }
           }
-        });
+        }, 900);
       });
-    }
+
+      // Enter langsung mengirim pencarian tanpa menunggu debounce.
+      searchInput.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') {
+          window.clearTimeout(searchDebounceTimer);
+        }
+      });
+    });
   </script>
 
   <!-- Form logout Admin (POST + CSRF): dikirim oleh tombol "Ya, Keluar" lewat confirmLogout() -->

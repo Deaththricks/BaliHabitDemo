@@ -43,4 +43,14 @@ class Story extends Model
             'story_id'
         )->orderBy('page_number');
     }
+
+    // Satu cerita memiliki banyak misi
+    public function missions(): HasMany
+    {
+        return $this->hasMany(
+            Mission::class,
+            'story_id',
+            'story_id'
+        )->orderBy('order_number');
+    }
 }
